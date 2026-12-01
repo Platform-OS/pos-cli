@@ -6,9 +6,12 @@ vi.mock('#lib/logger.js', () => ({
 
 vi.mock('#lib/files.js', () => ({ default: { readJSON: vi.fn(), getConfig: vi.fn() } }));
 
-vi.mock('#lib/globalBinding.js', () => ({ bindToInstance: vi.fn(async settings => settings) }));
+vi.mock('#lib/globalBinding.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  bindToInstance: vi.fn(async settings => settings)
+}));
 
-import { fetchSettings } from '#lib/settings.js';
+import { fetchSettings, marketplaceEnv, settingsFromEnv } from '#lib/settings.js';
 import { bindToInstance } from '#lib/globalBinding.js';
 import files from '#lib/files.js';
 import logger from '#lib/logger.js';
@@ -72,5 +75,66 @@ describe('fetchSettings binds what it resolves', () => {
     await expect(fetchSettings('staging', { exit: false })).rejects.toThrow('refused');
     expect(exit).not.toHaveBeenCalled();
     exit.mockRestore();
+  });
+});
+
+// A global token in MPKIT_TOKEN is how a script or CI hands one over: the Portal knows whose it
+// is, so MPKIT_EMAIL is not needed for it, and a set that is not enough is said, not ignored.
+describe('MPKIT_*', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('MPKIT_URL', undefined);
+    vi.stubEnv('MPKIT_EMAIL', undefined);
+    vi.stubEnv('MPKIT_TOKEN', undefined);
+    files.getConfig.mockReturnValue({ staging: { url: 'https://staging.example.com', token: 'per-instance', email: 'a@b.c' } });
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  test('a global token needs no MPKIT_EMAIL, and is bound without an environment to keep it on', async () => {
+    vi.stubEnv('MPKIT_URL', 'https://ci.example.com');
+    vi.stubEnv('MPKIT_TOKEN', 'posg_root');
+
+    expect(settingsFromEnv()).toEqual({ url: 'https://ci.example.com', token: 'posg_root' });
+    await fetchSettings('staging');
+
+    expect(bindToInstance).toHaveBeenCalledWith({ url: 'https://ci.example.com', token: 'posg_root' }, null, { otpCode: undefined });
+    expect(logger.Warn).not.toHaveBeenCalled();
+  });
+
+  test('a token for one instance still needs MPKIT_EMAIL', () => {
+    vi.stubEnv('MPKIT_URL', 'https://ci.example.com');
+    vi.stubEnv('MPKIT_TOKEN', 'per-instance');
+
+    expect(settingsFromEnv()).toBeUndefined();
+  });
+
+  // Falling back to .pos quietly ran the command against whatever instance .pos names.
+  test.each([
+    [{ MPKIT_URL: 'https://ci.example.com', MPKIT_TOKEN: 'per-instance' }, 'MPKIT_URL, MPKIT_TOKEN are set, but MPKIT_EMAIL is not'],
+    [{ MPKIT_TOKEN: 'posg_root' }, 'MPKIT_TOKEN is set, but MPKIT_URL is not'],
+    [{ MPKIT_EMAIL: 'a@b.c' }, 'MPKIT_EMAIL is set, but MPKIT_URL and MPKIT_TOKEN are not']
+  ])('says when %o is not enough, and uses .pos', async (vars, message) => {
+    for (const [name, value] of Object.entries(vars)) vi.stubEnv(name, value);
+
+    expect(await fetchSettings('staging')).toMatchObject({ url: 'https://staging.example.com' });
+    expect(logger.Warn).toHaveBeenCalledWith(expect.stringContaining(message));
+  });
+
+  test('says nothing when none is set', async () => {
+    await fetchSettings('staging');
+
+    expect(logger.Warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('marketplaceEnv', () => {
+  test('hands over the settings a command resolved', () => {
+    expect(marketplaceEnv({ url: 'https://a.example.com', token: 'posg_bound', email: 'a@b.c' }))
+      .toEqual({ MARKETPLACE_URL: 'https://a.example.com', MARKETPLACE_TOKEN: 'posg_bound', MARKETPLACE_EMAIL: 'a@b.c' });
+  });
+
+  // process.env turns undefined into "undefined", which would go out as `From:`.
+  test('leaves out an email there is not', () => {
+    expect(marketplaceEnv({ url: 'https://a.example.com', token: 'posg_bound' })).not.toHaveProperty('MARKETPLACE_EMAIL');
   });
 });

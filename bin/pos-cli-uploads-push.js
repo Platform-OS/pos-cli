@@ -3,7 +3,7 @@
 import fs from 'fs';
 import { program } from '../lib/program.js';
 import Gateway from '../lib/proxy.js';
-import { fetchSettings } from '../lib/settings.js';
+import { fetchSettings, marketplaceEnv } from '../lib/settings.js';
 import { uploadFile } from '../lib/s3UploadFile.js';
 import { presignUrl } from '../lib/presignUrl.js';
 import logger from '../lib/logger.js';
@@ -37,7 +37,7 @@ program
   .action(async (environment, params) => {
     const path = params.path;
     const authData = await fetchSettings(environment, program);
-    Object.assign(process.env, { MARKETPLACE_TOKEN: authData.token, MARKETPLACE_URL: authData.url });
+    Object.assign(process.env, marketplaceEnv(authData));
 
     if (!fs.existsSync(path)) logger.Error(`File not found: ${path}`);
     const gateway = new Gateway(authData);

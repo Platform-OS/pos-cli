@@ -4,7 +4,7 @@ import { SwaggerProxy } from '../lib/swagger-client.js';
 import { program } from '../lib/program.js';
 import { start as watch, setupGracefulShutdown } from '../lib/watch.js';
 
-import { fetchSettings } from '../lib/settings.js';
+import { fetchSettings, marketplaceEnv } from '../lib/settings.js';
 import { start as server } from '../lib/server.js';
 import logger from '../lib/logger.js';
 import ServerError from '../lib/ServerError.js';
@@ -30,9 +30,7 @@ program
     const authData = await fetchSettings(environment, program);
 
     const env = Object.assign(process.env, {
-      MARKETPLACE_EMAIL: authData.email,
-      MARKETPLACE_TOKEN: authData.token,
-      MARKETPLACE_URL: authData.url,
+      ...marketplaceEnv(authData),
       HOST: params.host,
       PORT: params.port,
       CONCURRENCY: process.env.CONCURRENCY || DEFAULT_CONCURRENCY,

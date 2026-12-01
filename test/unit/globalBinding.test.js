@@ -177,7 +177,7 @@ describe('bindToInstance', () => {
     fs.writeFileSync(process.env.CONFIG_FILE_PATH, JSON.stringify({ staging: { url: 'https://a.example.com', token: ROOT } }));
 
     await expect(bindToInstance({ url: 'https://a.example.com', token: ROOT }, 'staging'))
-      .rejects.toThrow('pos-cli env add staging --url https://a.example.com --token <token>');
+      .rejects.toThrow('pos-cli env add staging --url https://a.example.com --portal <name>');
     await expect(bindToInstance({ url: 'https://a.example.com', token: ROOT, fromEnv: true }, null))
       .rejects.toThrow('in MPKIT_TOKEN');
   });
