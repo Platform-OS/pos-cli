@@ -4,7 +4,7 @@ import fs from 'fs';
 import crypto from 'crypto';
 import { program } from '../lib/program.js';
 import Gateway from '../lib/proxy.js';
-import { fetchSettings } from '../lib/settings.js';
+import { fetchSettings, marketplaceEnv } from '../lib/settings.js';
 import transform from '../lib/data/uploadFiles.js';
 import isValidJSON from '../lib/data/isValidJSON.js';
 import waitForStatus from '../lib/data/waitForStatus.js';
@@ -36,7 +36,7 @@ const dataImport = async (filename, rawIds, isZipFile) => {
     const instanceId = (await gateway.getInstance()).id;
     const uploadedFilename = `instances/${instanceId}/data_imports/${crypto.randomBytes(32).toString('hex')}`;
     try {
-      const { uploadUrl, accessUrl } = await presignUrl(uploadedFilename, filename);
+      const { uploadUrl, accessUrl } = await presignUrl(uploadedFilename, filename, gateway);
       await uploadFile(filename, uploadUrl);
       formData = { zip_file_url: accessUrl };
     } catch (error) {
@@ -93,10 +93,7 @@ program
     const rawIds = params.rawIds;
     const zip = params.zip;
     const authData = await fetchSettings(environment);
-    Object.assign(process.env, {
-      MARKETPLACE_TOKEN: authData.token,
-      MARKETPLACE_URL: authData.url
-    });
+    Object.assign(process.env, marketplaceEnv(authData));
 
     if (!fs.existsSync(filename)) {
       logger.Error(`File not found: ${filename}`);

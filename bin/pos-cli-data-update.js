@@ -3,7 +3,7 @@
 import fs from 'fs';
 import { program } from '../lib/program.js';
 import Gateway from '../lib/proxy.js';
-import { fetchSettings } from '../lib/settings.js';
+import { fetchSettings, marketplaceEnv } from '../lib/settings.js';
 import transform from '../lib/data/uploadFiles.js';
 import isValidJSON from '../lib/data/isValidJSON.js';
 import logger from '../lib/logger.js';
@@ -20,10 +20,7 @@ program
 
     const filename = params.path;
     const authData = await fetchSettings(environment, program);
-    Object.assign(process.env, {
-      MARKETPLACE_TOKEN: authData.token,
-      MARKETPLACE_URL: authData.url
-    });
+    Object.assign(process.env, marketplaceEnv(authData));
 
     const spinner = ora({ text: 'Sending data', stream: process.stdout });
 

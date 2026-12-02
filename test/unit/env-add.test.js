@@ -30,4 +30,17 @@ describe('commander env add', () => {
     expect(settings['token']).toMatch('12345');
     expect(settings['partner_portal_url']).toMatch('http://portal.example.com');
   });
+
+  // A global token is not written into a project's .pos: pos-cli keeps one itself (portal add),
+  // and a script hands one over in MPKIT_TOKEN.
+  test('refuses a global token, saying where it goes instead', async () => {
+    const { stderr, stdout, code } = await run('--url https://example.com --token posg_abc123 e3');
+
+    expect(code).not.toBe(0);
+    expect(stderr + stdout).toMatch('pos-cli does not store in .pos');
+    expect(stderr + stdout).toMatch('pos-cli env add e3 --url https://example.com/ --portal <name>');
+    expect(stderr + stdout).toMatch('MPKIT_URL=https://example.com/ MPKIT_TOKEN=<token>');
+    expect(stderr + stdout).not.toMatch('posg_abc123');
+    expect(settingsFromDotPos('e3')).toBeUndefined();
+  });
 });
