@@ -138,10 +138,18 @@ describe('portals', () => {
       expect(describeRules({ all_instances: false, scopes: ['*'] })).toEqual(['every endpoint, chosen instances: *']);
     });
 
+    // There is no default Portal: a stack's own Portal is not partners.platformos.com, and a
+    // token approved on the wrong one is a token for the wrong instances.
+    test('refuses to start without a Portal URL', async () => {
+      await expect(addPortal('shared', {})).rejects.toThrow('--url');
+      expect(Portal.requestGlobalTokenDevice).not.toHaveBeenCalled();
+      expect(getPortal('shared')).toBeUndefined();
+    });
+
     test('does not replace an existing portal without --force', async () => {
       storePortal('shared', { url: 'https://partners.platformos.com', token: 'old' });
 
-      await expect(addPortal('shared', {})).rejects.toThrow('already exists');
+      await expect(addPortal('shared', { url: 'http://localhost:4000' })).rejects.toThrow('already exists');
       expect(Portal.requestGlobalTokenDevice).not.toHaveBeenCalled();
 
       await addPortal('shared', { url: 'http://localhost:4000', force: true });

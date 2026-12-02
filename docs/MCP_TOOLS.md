@@ -2457,7 +2457,7 @@ something to report or to work around.
 `runBy` is part of the advice, not a label — a remedy that says a person runs it needs a password,
 a second factor or a browser, and an agent that runs it itself stops on a prompt nobody can answer.
 Among them: a rejected `.pos` token (`pos-cli env refresh-token`, or `pos-cli portal add <name>
---force` for an environment that uses a portal's token), an `env` that is not in `.pos` when none are
+--url <its url> --force` for an environment that uses a portal's token), an `env` that is not in `.pos` when none are
 configured (`pos-cli env add`), a portal that is not on this machine (`PORTAL_MISSING`), and a missing
 tests module (`TESTS_MODULE_MISSING`). The refusals above that a refresh cannot fix carry no
 refresh-token remedy.

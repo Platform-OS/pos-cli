@@ -167,7 +167,7 @@ describe('bindToInstance', () => {
 
     const failure = bindToInstance({ url: 'https://a.example.com', portal: 'shared', token: ROOT }, 'staging');
     await expect(failure).rejects.toMatchObject({ name: 'GlobalBindingError', reason: 'refused', portal: 'shared' });
-    await expect(failure).rejects.toThrow('pos-cli portal add shared --force');
+    await expect(failure).rejects.toThrow('pos-cli portal add shared --url http://localhost:4000 --force');
   });
 
   // Each kept where it came from, so each is renewed there.

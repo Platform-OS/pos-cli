@@ -3,13 +3,12 @@
 import { program } from '../lib/program.js';
 import { reportCommandError } from '../lib/reportCommandError.js';
 import { addPortal } from '../lib/portals/commands.js';
-import { DEFAULT_PORTAL_URL } from '../lib/portals.js';
 
 program.showHelpAfterError();
 program
   .name('pos-cli portal add')
   .argument('<name>', 'your name for this Partner Portal. Example: shared')
-  .option('--url <url>', 'Partner Portal URL', DEFAULT_PORTAL_URL)
+  .requiredOption('--url <url>', 'Partner Portal URL. Example: https://partners.platformos.com')
   .option('--force', 'replace the token of a portal that already exists')
   .action(async (name, params) => {
     try {

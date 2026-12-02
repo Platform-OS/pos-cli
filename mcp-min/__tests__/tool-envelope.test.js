@@ -487,7 +487,8 @@ describe('a rejected stored credential says how it is fixed', () => {
     vi.stubEnv('POS_PORTALS_FILE', path.join(MCP_MIN, '__tests__', 'no-such-portals.json'));
     const result = await runTool(refused(), { env: 'staging' }, ctx);
 
-    expect(result.error.details.remedy.command).toBe('pos-cli portal add shared --force');
+    // With no entry to read the Portal's URL from, the command says one is needed.
+    expect(result.error.details.remedy.command).toBe('pos-cli portal add shared --url <partner portal url> --force');
   });
 
   // A `.pos` copied from a colleague names a portal this machine has not added.
@@ -516,7 +517,7 @@ describe('a rejected stored credential says how it is fixed', () => {
     const result = await runTool(refused(failure), { env: 'staging' }, context());
 
     expect(result.error).toMatchObject({ kind, code, message: 'The global token was refused by https://partners.example.com.' });
-    if (reason === 'refused') expect(result.error.details.remedy.command).toBe('pos-cli portal add shared --force');
+    if (reason === 'refused') expect(result.error.details.remedy.command).toMatch(/^pos-cli portal add shared --url .+ --force$/);
     else expect(result.error.details?.remedy).toBeUndefined();
   });
 });

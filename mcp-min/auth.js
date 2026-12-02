@@ -2,6 +2,7 @@
 import files from '../lib/files.js';
 import { settingsFromDotPos, settingsFromEnv } from '../lib/settings.js';
 import { bindToInstance } from '../lib/globalBinding.js';
+import { renewPortalCommand } from '../lib/portals.js';
 import { mask } from './redact.js';
 import { ToolError } from './tool-error.js';
 
@@ -33,7 +34,7 @@ export function refreshTokenRemedy(auth) {
   // A portal environment holds no token of its own; `env refresh-token` refuses it and names this.
   if (auth.portal) {
     return {
-      command: `pos-cli portal add ${auth.portal} --force`,
+      command: renewPortalCommand(auth.portal),
       runBy: 'a person at a terminal: it opens the Partner Portal in a browser to approve a new token'
     };
   }

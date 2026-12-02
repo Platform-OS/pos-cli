@@ -16,6 +16,7 @@ import {
   isInstanceNotCovered, isInsufficientScopeRefusal, isTokenRefusal, isTwoFactorNotEnabled, requiredScopesOf, tokenRefusalMessage
 } from '../lib/utils/tokenScopes.js';
 import { isTwoFactorError } from '../lib/utils/twoFactor.js';
+import { renewPortalCommand } from '../lib/portals.js';
 
 /** The closed set, with the next action each one implies. */
 export const ERROR_KINDS = Object.freeze({
@@ -193,7 +194,7 @@ const bindingFailure = (err) => {
     case 'refused':
       return ToolError.auth('GLOBAL_TOKEN_REFUSED', err.message, err.portal ? {
         remedy: {
-          command: `pos-cli portal add ${err.portal} --force`,
+          command: renewPortalCommand(err.portal),
           runBy: 'a person at a terminal: it opens the Partner Portal in a browser to approve a new token'
         }
       } : undefined);

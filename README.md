@@ -85,7 +85,7 @@ pos-cli stops after three rejected codes. The Partner Portal locks an account fo
 
 There are two ways to use a global token, and neither writes one into a project's `.pos`, which is copied, committed and shared far more freely than your own settings:
 
-* **On your own machine**, let pos-cli make one and keep it outside the project — see [Portals](#portals): `pos-cli portal add <name>`, then `pos-cli env add <environment> --url <url> --portal <name>`.
+* **On your own machine**, let pos-cli make one and keep it outside the project — see [Portals](#portals): `pos-cli portal add <name> --url <partner portal url>`, then `pos-cli env add <environment> --url <url> --portal <name>`.
 * **In a script or CI**, create one on your account's **Tokens** page in the Partner Portal, keep it in the CI's secret store, and hand it over in the environment, where it is used for that run alone:
 
       MPKIT_URL=https://my-app-staging.staging.oregon.platform-os.com MPKIT_TOKEN=[global token] pos-cli deploy
@@ -139,7 +139,7 @@ Rather than pasting a global token into each environment, sign in to the Partner
     pos-cli env add staging --url https://my-app-staging.staging.oregon.platform-os.com --portal shared
     pos-cli env add production --url https://my-app.prod01.oregon.platform-os.com --portal shared
 
-`portal add <name>` opens the Partner Portal in a browser (sign in there, with your two-factor code if your account has one), where you choose the token's Instances, scopes and expiry and approve it; check that the page shows the code pos-cli printed. The token is stored under `<name>` in `~/.config/pos-cli/portals.json` (or `$XDG_CONFIG_HOME/pos-cli/portals.json`, or wherever `POS_PORTALS_FILE` says), owner-only, and never printed. `--url` defaults to `https://partners.platformos.com`. `--force` replaces the token of a portal that already exists and revokes the one it replaced.
+`portal add <name>` opens the Partner Portal in a browser (sign in there, with your two-factor code if your account has one), where you choose the token's Instances, scopes and expiry and approve it; check that the page shows the code pos-cli printed. The token is stored under `<name>` in `~/.config/pos-cli/portals.json` (or `$XDG_CONFIG_HOME/pos-cli/portals.json`, or wherever `POS_PORTALS_FILE` says), owner-only, and never printed. `--url` is required: the URL of the Partner Portal your instances belong to, e.g. `https://partners.platformos.com` — the Tokens page of your Partner Portal shows the command with its own URL filled in. `--force` replaces the token of a portal that already exists and revokes the one it replaced.
 
 An environment added with `--portal` stores no token in `.pos`, only the portal's name — `.pos` can be shared without sharing a credential, and each person adds the portal under the same name on their own machine. `env add --portal` checks that the token reaches the Instance before writing anything, and cannot be combined with `--token` or `--email`. Its two-factor session is kept on the portal, so one code serves every environment that uses it for as long as the session lasts.
 
@@ -147,7 +147,7 @@ An environment added with `--portal` stores no token in `.pos`, only the portal'
     pos-cli portal remove shared      # revoke the token on the Partner Portal and forget it here
     pos-cli portal remove shared --keep-token   # forget it here only
 
-When the portal's token expires or is revoked, renew it with `pos-cli portal add <name> --force`; `pos-cli env refresh-token` does not apply to a `--portal` environment and says so. If `portal remove` cannot reach the Partner Portal, it forgets the token here and says it is still live — revoke it on your **Tokens** page.
+When the portal's token expires or is revoked, renew it with `pos-cli portal add <name> --url <partner portal url> --force`; `pos-cli env refresh-token` does not apply to a `--portal` environment and says so. If `portal remove` cannot reach the Partner Portal, it forgets the token here and says it is still live — revoke it on your **Tokens** page.
 
 The configuration for your environments is stored in the `.pos` file.
 
