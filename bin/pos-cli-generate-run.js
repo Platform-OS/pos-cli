@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 import { program } from '../lib/program.js';
-import { createEnv } from 'yeoman-environment';
+import { createEnv } from '../lib/yeoman-environment/index.js';
 const yeomanEnv = createEnv();
 import { execaSync } from 'execa';
 import table from 'text-table';

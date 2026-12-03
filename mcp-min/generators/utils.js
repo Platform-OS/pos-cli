@@ -2,7 +2,7 @@ import path from 'path';
 import table from 'text-table';
 import { execaSync } from 'execa';
 import { globSync as tinyGlobSync } from 'tinyglobby';
-import yeoman from 'yeoman-environment';
+import { createEnv } from '../../lib/yeoman-environment/index.js';
 
 function listGeneratorPathsSync(globSync) {
   const glob = globSync || tinyGlobSync;
@@ -17,7 +17,7 @@ function listGeneratorPathsSync(globSync) {
 
 function ensureEnv(yeomanEnv) {
   if (yeomanEnv) return yeomanEnv;
-  return yeoman.createEnv();
+  return createEnv();
 }
 
 function registerGenerator(generatorPath, yeomanEnv) {
