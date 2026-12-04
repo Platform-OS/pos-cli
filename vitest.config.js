@@ -17,6 +17,8 @@ export default defineConfig({
       include: ['lib/**/*.js', 'bin/**/*.js'],
       exclude: [
         'gui/**',
+        // A copy of yeoman-environment, not pos-cli code; see lib/yeoman-environment/index.js.
+        'lib/yeoman-environment/**',
         'test/**',
         'scripts/**',
         'node_modules/**',

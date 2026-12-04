@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security
+
+* **pos-cli no longer installs `tar`, `pacote` or `node-gyp`.** They came in through `yeoman-environment`, whose ability to install generators from npm pulls in npm's own installer, and every `tar` 7 release is affected by open advisories; no release of `pacote` or `node-gyp` accepts the patched `tar` 8, whose API is not compatible. pos-cli only runs generators from a path, so `yeoman-environment` is replaced by a copy of it in `lib/yeoman-environment/` without the npm install, and 105 packages leave the dependency tree. Generators run as before and write the same files.
+
+### Fixes
+
+* **The MCP server's generator tools could not load a generator.** `generators-list`, `generators-help` and `generators-run` called `createEnv` on `yeoman-environment`'s default export, which has no such method, so outside the tests every generator failed with a `TypeError`.
+
 ## 6.8.0 (2026-11-23)
 
 ### New Features
