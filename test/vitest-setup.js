@@ -16,6 +16,13 @@ if (!process.env.MCP_MIN_LOG_FILE) {
   );
 }
 
+// PARTNER_PORTAL_URL is an alias of PARTNER_PORTAL_HOST (lib/utils/portalEnv.js), and people
+// export it in their shell profile. Suites that mean "no portal override" delete HOST only, so an
+// operator's alias would otherwise point every one of them at a real portal. Until the alias
+// existed nothing read this variable, so clearing it leaves the suite as it always ran; a test
+// about the alias sets it itself.
+delete process.env.PARTNER_PORTAL_URL;
+
 // Silence logger output; tests that assert on logger calls use vi.mocked(logger).Warn etc.
 // `isServerMode` is the real rule, not a stub: it decides where output goes, and a suite that
 // sets POS_CLI_SERVER_MODE must see it honoured.

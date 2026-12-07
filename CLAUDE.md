@@ -712,7 +712,7 @@ Key variables that affect behavior:
 - `DEBUG` - Enables debug logging
 - `NO_COLOR` - Disables colored output
 - `CONCURRENCY` - Override sync concurrency (default: 3)
-- `PARTNER_PORTAL_HOST` - Override the module registry URL used by `modules install` and `modules update` (default: `https://partners.platformos.com`). `pos-cli env add --partner-portal-url` stores its value per environment as `partner_portal_url` in `.pos`, and `pos-cli deploy` exports that stored value as `PARTNER_PORTAL_HOST` for the run.
+- `PARTNER_PORTAL_HOST` (alias `PARTNER_PORTAL_URL`; HOST wins when both are set) - Override the Partner Portal, including the module registry URL used by `modules install` and `modules update` (default: `https://partners.platformos.com`). `pos-cli env add --partner-portal-url` stores its value per environment as `partner_portal_url` in `.pos`; `deploy`, `sync`, `gui serve` and `env refresh-token` export that stored value as `PARTNER_PORTAL_HOST` for the run (`partnerPortalEnv`), and a value already in the shell, under either name, overrides it. Every reader goes through `portalUrlFromEnv` (`lib/utils/portalEnv.js`) — never read either variable directly, or the two names drift apart again. `dns` commands deliberately read neither.
 
 #### Module System
 Complete lifecycle:
@@ -747,7 +747,7 @@ Module manifest `pos-module.json` (unified format for both apps and publishable 
 }
 ```
 
-`repository_url` is **publishing metadata only** — it tells `pos-cli modules push` where to publish the module. It has **no effect** on dependency resolution. The registry used for `install`/`update` is determined by `PARTNER_PORTAL_HOST` (env var) or the hardcoded fallback `https://partners.platformos.com`.
+`repository_url` is **publishing metadata only** — it tells `pos-cli modules push` where to publish the module. It has **no effect** on dependency resolution. The registry used for `install`/`update` is determined by `PARTNER_PORTAL_HOST` / `PARTNER_PORTAL_URL` (env var) or the hardcoded fallback `https://partners.platformos.com`.
 
 The optional `registries` map provides **per-module registry URL overrides** for private or custom registries. After each `install` or `update`, every resolved module gets an explicit entry stamped into the lock file's `registries` map, making `pos-module.lock.json` self-contained for `--frozen` mode. Old lock files without per-module entries fall back to the hardcoded default.
 
