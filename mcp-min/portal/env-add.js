@@ -22,7 +22,7 @@ process.on('exit', () => {
 /**
  * Get Portal URL with priority:
  * 1. override parameter
- * 2. PARTNER_PORTAL_HOST env var, or its alias PARTNER_PORTAL_URL
+ * 2. PARTNER_PORTAL_HOST env var (override), then PARTNER_PORTAL_URL (default)
  * 3. ~/.config/pos-cli/config.json partner_portal_url
  * 4. default (partners.platformos.com)
  */

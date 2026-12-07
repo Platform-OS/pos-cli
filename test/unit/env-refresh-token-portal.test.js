@@ -81,11 +81,19 @@ const run = (args, env = {}) => new Promise(resolve => {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...inherited, CI: 'true', ...env }
   });
+  // A command that never gets its token polls on; end it rather than let it outlive the test.
+  const deadline = setTimeout(() => child.kill(), 8000);
   let stdout = '', stderr = '';
   child.stdout.on('data', d => { stdout += d; });
   child.stderr.on('data', d => { stderr += d; });
-  child.on('exit', code => resolve({ code, stdout, stderr }));
+  // 'close', not 'exit': stdout can still be flowing when the process has exited.
+  child.on('close', code => {
+    clearTimeout(deadline);
+    resolve({ code, stdout, stderr });
+  });
 });
+
+const DEVICE_FLOW = ['POST /oauth/authorize_device', 'POST /oauth/device_token'];
 
 describe('pos-cli env refresh-token: which Partner Portal it asks', () => {
   test('the partner_portal_url stored with the environment in .pos', async () => {
@@ -94,35 +102,70 @@ describe('pos-cli env refresh-token: which Partner Portal it asks', () => {
     const { code, stdout, stderr } = await run(['ps']);
 
     expect(code, stderr).toBe(0);
-    expect(ownPortal.asked).toEqual(['POST /oauth/authorize_device', 'POST /oauth/device_token']);
+    expect(ownPortal.asked).toEqual(DEVICE_FLOW);
     // The link the operator is sent to is on that portal.
     expect(stdout).toContain(`${ownPortal.origin}/activate?user_code=ABCD`);
     expect(readDotPos().ps).toMatchObject({ token: 'token-from-own-portal', partner_portal_url: ownPortal.origin });
   });
 
-  test('PARTNER_PORTAL_URL is honoured as an alias of PARTNER_PORTAL_HOST', async () => {
+  // Stored values are often typed by hand; `//oauth/authorize_device` is a different path.
+  test('a stored portal with a trailing slash is asked at the right path', async () => {
+    writeDotPos({ url: 'https://instance.example.com/', token: 'old-token', partner_portal_url: `${ownPortal.origin}/` });
+
+    const { code, stderr } = await run(['ps']);
+
+    expect(code, stderr).toBe(0);
+    expect(ownPortal.asked).toEqual(DEVICE_FLOW);
+  });
+
+  // PARTNER_PORTAL_URL is a default: exported once, it must not move an instance .pos already
+  // stores against another portal. That is what an MCP client config or a shell profile does.
+  test('PARTNER_PORTAL_URL does not override the portal .pos stores', async () => {
+    writeDotPos({ url: 'https://instance.example.com/', token: 'old-token', partner_portal_url: ownPortal.origin });
+
+    const { code, stderr } = await run(['ps'], { PARTNER_PORTAL_URL: envPortal.origin });
+
+    expect(code, stderr).toBe(0);
+    expect(ownPortal.asked).toEqual(DEVICE_FLOW);
+    expect(envPortal.asked).toEqual([]);
+  });
+
+  test('PARTNER_PORTAL_URL is used, and then stored, for an environment that stores no portal', async () => {
     writeDotPos({ url: 'https://instance.example.com/', token: 'old-token' });
 
     const { code, stderr } = await run(['ps'], { PARTNER_PORTAL_URL: envPortal.origin });
 
     expect(code, stderr).toBe(0);
-    expect(envPortal.asked).toEqual(['POST /oauth/authorize_device', 'POST /oauth/device_token']);
-    expect(readDotPos().ps.token).toBe('token-from-env-portal');
+    expect(envPortal.asked).toEqual(DEVICE_FLOW);
+    // The token is filed under the portal that minted it, so later step-ups go there too.
+    expect(readDotPos().ps).toMatchObject({ token: 'token-from-env-portal', partner_portal_url: envPortal.origin });
   });
 
-  // The same precedence deploy, sync and gui serve have (partnerPortalEnv): a portal named in the
-  // operator's shell is an override, under either name.
-  test('a portal named in the shell overrides the one in .pos, under either name', async () => {
-    for (const name of ['PARTNER_PORTAL_HOST', 'PARTNER_PORTAL_URL']) {
-      envPortal.asked = [];
-      ownPortal.asked = [];
-      writeDotPos({ url: 'https://instance.example.com/', token: 'old-token', partner_portal_url: ownPortal.origin });
+  // The same precedence deploy, sync and gui serve have (partnerPortalEnv).
+  test('PARTNER_PORTAL_HOST overrides .pos, and the token is stored under the portal that minted it', async () => {
+    writeDotPos({ url: 'https://instance.example.com/', token: 'old-token', partner_portal_url: ownPortal.origin });
 
-      const { code, stderr } = await run(['ps'], { [name]: envPortal.origin });
+    const { code, stderr } = await run(['ps'], { PARTNER_PORTAL_HOST: envPortal.origin, PARTNER_PORTAL_URL: ownPortal.origin });
 
-      expect(code, `${name}: ${stderr}`).toBe(0);
-      expect(envPortal.asked, name).toHaveLength(2);
-      expect(ownPortal.asked, name).toEqual([]);
-    }
+    expect(code, stderr).toBe(0);
+    expect(envPortal.asked).toEqual(DEVICE_FLOW);
+    expect(ownPortal.asked).toEqual([]);
+    expect(readDotPos().ps).toMatchObject({ token: 'token-from-env-portal', partner_portal_url: envPortal.origin });
+  });
+
+  // MPKIT_* used to answer instead of the named entry: the public portal was asked, and the entry
+  // was rewritten with the MPKIT url and without its partner_portal_url.
+  test('a named environment is refreshed from .pos even when MPKIT_* is exported', async () => {
+    writeDotPos({ url: 'https://instance.example.com/', token: 'old-token', partner_portal_url: ownPortal.origin });
+
+    const { code, stderr } = await run(['ps'], {
+      MPKIT_URL: 'https://other-instance.example.com', MPKIT_EMAIL: 'ci@example.com', MPKIT_TOKEN: 'ci-token'
+    });
+
+    expect(code, stderr).toBe(0);
+    expect(ownPortal.asked).toEqual(DEVICE_FLOW);
+    expect(readDotPos().ps).toEqual({
+      url: 'https://instance.example.com/', token: 'token-from-own-portal', partner_portal_url: ownPortal.origin
+    });
   });
 });
