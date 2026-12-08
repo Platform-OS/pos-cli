@@ -5,6 +5,7 @@ import { ToolError } from '../tool-error.js';
 import fs from 'fs';
 import path from 'path';
 import { writeFileOwnerOnly } from '../../lib/filePermissions.js';
+import { portalUrlFromEnv } from '../../lib/utils/portalEnv.js';
 
 // Default Partner Portal URL
 const DEFAULT_PORTAL_URL = 'https://partners.platformos.com';
@@ -21,16 +22,15 @@ process.on('exit', () => {
 /**
  * Get Portal URL with priority:
  * 1. override parameter
- * 2. PARTNER_PORTAL_URL env var
+ * 2. PARTNER_PORTAL_HOST env var (override), then PARTNER_PORTAL_URL (default)
  * 3. ~/.config/pos-cli/config.json partner_portal_url
  * 4. default (partners.platformos.com)
  */
 function getPortalUrl(override) {
   if (override) return override;
 
-  if (process.env.PARTNER_PORTAL_URL) {
-    return process.env.PARTNER_PORTAL_URL;
-  }
+  const fromEnv = portalUrlFromEnv();
+  if (fromEnv) return fromEnv;
 
   try {
     const config = getPortalConfig();

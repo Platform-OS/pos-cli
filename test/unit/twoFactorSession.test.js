@@ -473,8 +473,21 @@ describe('ensureSessionForCommand', () => {
     cause: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' })
   });
 
+  // The session is asked of PARTNER_PORTAL_HOST when one is set, so one in the shell of whoever
+  // runs the suite would replace PORTAL in every message asserted below.
+  const shellPortal = {};
   beforeEach(() => {
     Portal.tokenInfo.mockResolvedValue({ two_factor_required: true });
+    for (const name of ['PARTNER_PORTAL_HOST', 'PARTNER_PORTAL_URL']) {
+      shellPortal[name] = process.env[name];
+      delete process.env[name];
+    }
+  });
+  afterEach(() => {
+    for (const [name, value] of Object.entries(shellPortal)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
   });
 
   test('reports a portal that refuses the step-up instead of throwing out of the action', async () => {
@@ -516,6 +529,42 @@ describe('ensureSessionForCommand', () => {
       expect.stringContaining('did not return a two-factor session token'),
       expect.anything()
     );
+  });
+
+  // The Gateway and Portal.url() in the same command honour PARTNER_PORTAL_HOST over .pos; the
+  // up-front session used the stored portal regardless, so one command asked two portals.
+  describe('which portal the up-front session is asked of', () => {
+    const OVERRIDE = 'http://override-portal.test';
+    const DEFAULT = 'http://default-portal.test';
+
+    beforeEach(() => {
+      Portal.twoFactorSession.mockResolvedValue({ token: 'session-token', expires_at: inOneHour() });
+    });
+
+    test('PARTNER_PORTAL_HOST overrides the stored portal', async () => {
+      process.env.PARTNER_PORTAL_HOST = OVERRIDE;
+
+      await ensureSessionForCommand(authData, { otpCode: '123456' });
+
+      expect(Portal.tokenInfo).toHaveBeenCalledWith(expect.objectContaining({ portalUrl: OVERRIDE }));
+      expect(Portal.twoFactorSession).toHaveBeenCalledWith(expect.objectContaining({ portalUrl: OVERRIDE }));
+    });
+
+    test('PARTNER_PORTAL_URL does not', async () => {
+      process.env.PARTNER_PORTAL_URL = DEFAULT;
+
+      await ensureSessionForCommand(authData, { otpCode: '123456' });
+
+      expect(Portal.tokenInfo).toHaveBeenCalledWith(expect.objectContaining({ portalUrl: PORTAL }));
+    });
+
+    test('PARTNER_PORTAL_URL fills in when nothing is stored', async () => {
+      process.env.PARTNER_PORTAL_URL = DEFAULT;
+
+      await ensureSessionForCommand({ ...authData, partner_portal_url: undefined }, { otpCode: '123456' });
+
+      expect(Portal.tokenInfo).toHaveBeenCalledWith(expect.objectContaining({ portalUrl: DEFAULT }));
+    });
   });
 
   // A TwoFactorError already carries multi-line, actionable text. Prefixing it would push

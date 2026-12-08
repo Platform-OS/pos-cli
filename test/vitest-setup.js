@@ -16,6 +16,15 @@ if (!process.env.MCP_MIN_LOG_FILE) {
   );
 }
 
+// PARTNER_PORTAL_URL is the default Partner Portal (lib/utils/portalEnv.js), and people export it
+// in a shell profile or an MCP client's config. Most suites that mean "no portal configured" delete
+// PARTNER_PORTAL_HOST and nothing else, so an operator's PARTNER_PORTAL_URL would otherwise point
+// them at a real portal. Before it became the CLI-wide default only the MCP env-add tool read it,
+// and that suite sets and restores it itself, so clearing it here changes no suite's starting
+// point. PARTNER_PORTAL_HOST is deliberately left alone: integration runs against a private stack
+// may depend on it.
+delete process.env.PARTNER_PORTAL_URL;
+
 // Silence logger output; tests that assert on logger calls use vi.mocked(logger).Warn etc.
 // `isServerMode` is the real rule, not a stub: it decides where output goes, and a suite that
 // sets POS_CLI_SERVER_MODE must see it honoured.

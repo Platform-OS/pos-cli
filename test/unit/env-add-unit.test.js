@@ -106,6 +106,9 @@ afterEach(() => {
   delete process.env.POS_PORTAL_OTP_CODE;
   fs.rmSync(tempDir, { recursive: true, force: true });
   mockAccessToken = 'mock-token-12345';
+  // addEnv exports the portal it chose, so the next test would otherwise inherit it.
+  delete process.env.PARTNER_PORTAL_HOST;
+  delete process.env.PARTNER_PORTAL_URL;
 });
 
 const twoFactorRequired = () => Object.assign(new Error('Request failed with status 401'), {
@@ -156,6 +159,33 @@ describe('env add with mocked portal', () => {
     const settings = settingsFromDotPos(environment);
     expect(settings['token']).toBe('mock-token-12345');
     expect(settings['partner_portal_url']).toBe('http://portal.example.com');
+  });
+
+  // The flag names the portal for this one environment. PARTNER_PORTAL_HOST used to beat it,
+  // which stored a portal other than the one typed, without a word.
+  test('--partner-portal-url wins over both environment variables', async () => {
+    process.env.PARTNER_PORTAL_HOST = 'https://host.portal.example.com';
+    process.env.PARTNER_PORTAL_URL = 'https://default.portal.example.com';
+
+    await addEnv('e1', { url: 'https://instance.example.com', token: 't', partnerPortalUrl: 'https://flag.portal.example.com' });
+
+    expect(settingsFromDotPos('e1').partner_portal_url).toBe('https://flag.portal.example.com');
+  });
+
+  test('without the flag: PARTNER_PORTAL_HOST, then PARTNER_PORTAL_URL, then the public portal', async () => {
+    process.env.PARTNER_PORTAL_HOST = 'https://host.portal.example.com';
+    process.env.PARTNER_PORTAL_URL = 'https://default.portal.example.com';
+    await addEnv('a', { url: 'https://a.example.com', token: 't' });
+    expect(settingsFromDotPos('a').partner_portal_url).toBe('https://host.portal.example.com');
+
+    delete process.env.PARTNER_PORTAL_HOST;
+    await addEnv('b', { url: 'https://b.example.com', token: 't' });
+    expect(settingsFromDotPos('b').partner_portal_url).toBe('https://default.portal.example.com');
+
+    delete process.env.PARTNER_PORTAL_HOST;
+    delete process.env.PARTNER_PORTAL_URL;
+    await addEnv('c', { url: 'https://c.example.com', token: 't' });
+    expect(settingsFromDotPos('c').partner_portal_url).toBe('https://partners.platformos.com');
   });
 
   test('overwrites existing environment token with new value', async () => {

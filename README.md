@@ -35,9 +35,16 @@ Examples:
     pos-cli env add staging --url https://example.com
     pos-cli env add staging --url https://example.com --partner-portal-url https://portal.private-stack.online
 
-`--partner-portal-url` selects which Partner Portal deployment the CLI authenticates against. It defaults to `https://partners.platformos.com`, so you only need it when your Instance is managed by a different portal — for example a private stack. The value is saved with the environment as `partner_portal_url` in the `.pos` file, so you pass it only when adding the environment: the [`dns`](#dns-migrating-domains-between-partner-portals) commands read it back per environment, and `pos-cli deploy` exports it as `PARTNER_PORTAL_HOST` for the deploy run.
+`--partner-portal-url` selects which Partner Portal deployment the CLI authenticates against. It defaults to `https://partners.platformos.com`, so you only need it when your Instance is managed by a different portal — for example a private stack. The value is saved with the environment as `partner_portal_url` in the `.pos` file, so you pass it only when adding the environment: `env refresh-token`, `deploy`, `sync` and `gui serve` use it for that environment, and the [`dns`](#dns-migrating-domains-between-partner-portals) commands read it back per environment.
 
-Note that [`modules install`/`update`](#installation) take their registry URL from the `PARTNER_PORTAL_HOST` environment variable (or [per-module overrides](#per-module-registry-overrides)), not from `.pos` — so to resolve modules from a non-default portal, set that variable as well.
+Two environment variables name a portal as well, and they do different jobs:
+
+* `PARTNER_PORTAL_URL` is a **default**. It is used for an environment whose `.pos` entry stores no `partner_portal_url`, and by commands that take no environment. It never overrides what `.pos` stores, so it is safe to export in a shell profile or an MCP client's config.
+* `PARTNER_PORTAL_HOST` is an **override**. It wins over what `.pos` stores and over `PARTNER_PORTAL_URL`. Set it for a single command, not in a profile: exported there, it would send every environment to one portal.
+
+An explicit `--partner-portal-url` on `env add` wins over both. When `env refresh-token` gets a token from a portal other than the stored one, it stores that portal with the token. The `dns` commands ignore both variables.
+
+Note that [`modules install`/`update`](#installation) take their registry URL from `PARTNER_PORTAL_HOST`, then `PARTNER_PORTAL_URL` (or [per-module overrides](#per-module-registry-overrides)), not from `.pos` — so to resolve modules from a non-default portal, set that variable as well.
 
 The Instance details page in the Partner Portal shows the `env add` command pre-filled with both URLs, ready to copy.
 
@@ -573,7 +580,7 @@ When multiple `modules/<name>/template-values.json` files exist, target a specif
 
 #### Per-module registry overrides
 
-By default, `install` and `update` resolve modules from the public registry (overridable via `PARTNER_PORTAL_HOST`). To resolve specific modules from a private or custom registry, declare a `registries` map in `pos-module.json`:
+By default, `install` and `update` resolve modules from the public registry (overridable via `PARTNER_PORTAL_HOST` or `PARTNER_PORTAL_URL`). To resolve specific modules from a private or custom registry, declare a `registries` map in `pos-module.json`:
 
 ```json
 {

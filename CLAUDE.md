@@ -712,7 +712,7 @@ Key variables that affect behavior:
 - `DEBUG` - Enables debug logging
 - `NO_COLOR` - Disables colored output
 - `CONCURRENCY` - Override sync concurrency (default: 3)
-- `PARTNER_PORTAL_HOST` - Override the module registry URL used by `modules install` and `modules update` (default: `https://partners.platformos.com`). `pos-cli env add --partner-portal-url` stores its value per environment as `partner_portal_url` in `.pos`, and `pos-cli deploy` exports that stored value as `PARTNER_PORTAL_HOST` for the run.
+- `PARTNER_PORTAL_HOST` / `PARTNER_PORTAL_URL` - Which Partner Portal, including the module registry URL used by `modules install` and `modules update` (default: `https://partners.platformos.com`). Resolution is `resolvePortalUrl` (`lib/utils/portalEnv.js`): **HOST overrides** the `partner_portal_url` `.pos` stores, **URL is only a default** used when nothing is stored, or when a command has no environment to consult. The asymmetry is the point: URL is the one exported once and left set (shell profiles, MCP client configs, where it was MCP `env-add`'s variable first), and as an override it would move every instance in every project to one portal, two-factor step-ups included — every MCP tool builds its `Gateway` without `partner_portal_url`. `pos-cli env add --partner-portal-url` stores its value per environment, and an explicit flag beats both variables. `deploy`, `sync`, `gui serve` and `env refresh-token` export the resolved portal as `PARTNER_PORTAL_HOST` for the run (`partnerPortalEnv`), the up-front 2FA session is asked of the same one, and `refresh-token` stores the portal that minted the token. Never read either variable directly — go through `portalEnv.js`, or the two names drift apart again. `dns` commands deliberately read neither.
 
 #### Module System
 Complete lifecycle:
@@ -747,7 +747,7 @@ Module manifest `pos-module.json` (unified format for both apps and publishable 
 }
 ```
 
-`repository_url` is **publishing metadata only** — it tells `pos-cli modules push` where to publish the module. It has **no effect** on dependency resolution. The registry used for `install`/`update` is determined by `PARTNER_PORTAL_HOST` (env var) or the hardcoded fallback `https://partners.platformos.com`.
+`repository_url` is **publishing metadata only** — it tells `pos-cli modules push` where to publish the module. It has **no effect** on dependency resolution. The registry used for `install`/`update` is determined by `PARTNER_PORTAL_HOST` / `PARTNER_PORTAL_URL` (env var) or the hardcoded fallback `https://partners.platformos.com`.
 
 The optional `registries` map provides **per-module registry URL overrides** for private or custom registries. After each `install` or `update`, every resolved module gets an explicit entry stamped into the lock file's `registries` map, making `pos-module.lock.json` self-contained for `--frozen` mode. Old lock files without per-module entries fall back to the hardcoded default.
 
