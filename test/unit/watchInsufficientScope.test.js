@@ -70,13 +70,13 @@ import { pushFile } from '#lib/watch.js';
 // A missing scope holds for every file, not the one being saved, so watch mode ends the
 // run on the first refusal instead of reporting it once per save. Its own file: the latch
 // that makes it "once" is module state shared with the expired-session case.
-describe('sync with a token missing code:write', () => {
+describe('sync with a token missing instance:code:write', () => {
   const insufficient = () =>
-    Object.assign(new Error('This token does not have the code:write scope needed for this on shop.example.com.'), {
+    Object.assign(new Error('This token does not have the instance:code:write scope needed for this on shop.example.com.'), {
       name: 'StatusCodeError',
       statusCode: 403,
       options: { uri: 'https://shop.example.com/api/app_builder/marketplace_releases/sync' },
-      response: { statusCode: 403, body: { error: 'insufficient_scope', required_scopes: ['code:write'] } }
+      response: { statusCode: 403, body: { error: 'insufficient_scope', required_scopes: ['instance:code:write'] } }
     });
 
   beforeEach(() => vi.clearAllMocks());
@@ -88,7 +88,7 @@ describe('sync with a token missing code:write', () => {
     await expect(pushFile(gateway, 'app/views/pages/a.liquid')).resolves.toBeUndefined();
 
     expect(logger.Error).toHaveBeenCalledWith(
-      expect.stringContaining('code:write'),
+      expect.stringContaining('instance:code:write'),
       expect.objectContaining({ hideTimestamp: true, exit: true })
     );
     expect(ServerError.handler).not.toHaveBeenCalled();

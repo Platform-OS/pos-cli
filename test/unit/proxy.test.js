@@ -334,7 +334,7 @@ describe('an insufficient-scope refusal', () => {
       options: { uri: `${INSTANCE}/api/graph` },
       response: {
         statusCode: 403,
-        body: { error: 'insufficient_scope', required_scopes: ['records:write'], errors: [{ message: 'This token does not have the records:write scope' }] }
+        body: { error: 'insufficient_scope', required_scopes: ['instance:records:write'], errors: [{ message: 'This token does not have the instance:records:write scope' }] }
       }
     });
 
@@ -345,7 +345,7 @@ describe('an insufficient-scope refusal', () => {
 
     expect(error.name).toBe('StatusCodeError');
     expect(error.statusCode).toBe(403);
-    expect(error.message).toContain('This token does not have the records:write scope needed for this on shop.example.com');
+    expect(error.message).toContain('This token does not have the instance:records:write scope needed for this on shop.example.com');
     expect(Portal.twoFactorSession).not.toHaveBeenCalled();
   });
 
@@ -356,7 +356,7 @@ describe('an insufficient-scope refusal', () => {
 
     const error = await new Gateway(settings()).graph({ query: 'mutation { x }' }).catch(e => e);
 
-    expect(error.message).toContain('records:write');
+    expect(error.message).toContain('instance:records:write');
   });
 });
 

@@ -199,7 +199,7 @@ td, th {
         <tr class:highlighted={highlightState.record === record.id} class:hasContextMenu={contextMenu.id === record.id}>
           <td>
             <div class="id">
-              {#if can(connectionState.online, 'records:write')}
+              {#if can(connectionState.online, 'instance:records:write')}
               <div class="combo">
                 <button class="button compact more" class:active={contextMenu.id === record.id} onclick={() => contextMenu.id = record.id}>
                   <span class="label">More options</span>

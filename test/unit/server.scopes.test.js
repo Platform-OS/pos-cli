@@ -8,12 +8,12 @@ import request from 'supertest';
 
 const refusalBody = {
   error: 'insufficient_scope',
-  required_scopes: ['records:write'],
-  errors: [{ message: 'This token does not have the records:write scope' }]
+  required_scopes: ['instance:records:write'],
+  errors: [{ message: 'This token does not have the instance:records:write scope' }]
 };
 
 const insufficientScope = () =>
-  Object.assign(new Error('This token does not have the records:write scope'), {
+  Object.assign(new Error('This token does not have the instance:records:write scope'), {
     name: 'StatusCodeError',
     statusCode: 403,
     response: { statusCode: 403, body: refusalBody }

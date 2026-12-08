@@ -103,29 +103,32 @@ You do not need two-factor authentication on your account to create a global tok
 When you create one you choose:
 
 * **Instances** — *All* covers every Instance your account can reach, including ones you are given access to or create later. Otherwise the token covers only the Instances you pick, plus any Instance created with the token itself. Either way it never reaches further than your own access: where you can only read an Instance, the token can only read it too.
-* **Scopes** — what the token may do on those Instances. Two presets cover the common cases: *Administrator* (`*`, every scope, including ones added later) and *Read-only administrator* (`*:read`, every read scope, including ones added later, **except** `constants:read`, `data_import:read` and `notifications:read`: constant values, a data export and sent notifications (reset links, SMS codes) hand over secrets, so a read-only token cannot run `pos-cli constants list` or `data export` unless it names those scopes too). Or pick scopes one by one. A write scope means read + write: `users:write` also reads users, `constants:write` also reads constants, `data_import:write` also exports. `notifications:send` does not read sent notifications.
+* **Scopes** — what the token may do on those Instances. Every Instance scope starts with `instance:` (the Partner Portal's own start with `portal:`). Two presets cover the common cases: *Administrator* (`*`, every scope, including ones added later) and *Read-only administrator* (`*:read`, every read scope, including ones added later, **except** `instance:constants:read`, `instance:data_import:read` and `instance:notifications:read`: constant values, a data export and sent notifications (reset links, SMS codes) hand over secrets, so a read-only token cannot run `pos-cli constants list` or `data export` unless it names those scopes too). Or pick scopes one by one, or a whole domain: `instance:*` (every Instance scope), `instance:*:read` (every Instance read, with the same exceptions), `portal:*` and `portal:*:read`. A write scope means read + write: `instance:users:write` also reads users, `instance:constants:write` also reads constants, `instance:data_import:write` also exports. `instance:notifications:send` does not read sent notifications.
 
   | Scope | Lets pos-cli |
   |---|---|
-  | `instance:read` | read the Instance, its settings, installed modules and migrations |
-  | `instance:manage` | create backups, clone the Instance |
-  | `logs:read` | `pos-cli logs`, the GUI's Logs |
-  | `code:read` / `code:write` | `pos-cli pull`, the GUI's Database and Background Jobs (they list tables and job code) / `deploy`, `sync`, asset uploads, migrations, `modules remove`, `pos-cli exec liquid` and the Liquid evaluator |
-  | `records:read` / `records:write` | read / change records (GUI Database, GraphQL) |
-  | `users:read` / `users:write` | read / change users (GUI Users, GraphQL). A user's credentials — `jwt_token`, `temporary_token`, `otp`, `authenticate`, `encrypted_password`, `authentications` — need `users:write`: reading a user is not becoming them |
-  | `constants:read` / `constants:write` | `pos-cli constants list` / `set`, `unset` |
-  | `documents:read` / `documents:write` | read / change search documents and embeddings |
-  | `background_jobs:read` / `background_jobs:write` | the GUI's Background Jobs / retrying and deleting jobs |
-  | `data_import:read` | `pos-cli data export` (every record and user, without their authentication tokens) |
-  | `data_import:write` | `pos-cli data import`, `data update`, `uploads push` |
-  | `data:clean` | `pos-cli data clean`; with `--include-schema` also `code:write` and `constants:write`, since it deletes the code and constants too |
-  | `notifications:read` / `notifications:send` | read sent notifications / send email, SMS, API calls from a template (an inline email, SMS or API call is Liquid you write, so it also needs `code:write`) |
-  | `activities:read` / `activities:write` | read / change activities and feeds |
-  | `versions:read` | the change history of records and users (`admin_versions`) |
+  | `instance:settings:read` | read the Instance, its settings, metrics and integrations |
+  | `instance:modules:read` | list the installed modules |
+  | `instance:migrations:read` | `pos-cli migrations list` (names and state, not the code) |
+  | `instance:backups:write` | create backups |
+  | `instance:clones:write` | clone the Instance into another one, or another into it |
+  | `instance:logs:read` | `pos-cli logs`, the GUI's Logs |
+  | `instance:code:read` / `instance:code:write` | `pos-cli pull`, the GUI's Database and Background Jobs (they list tables and job code) / `deploy`, `sync`, asset uploads, migrations, `modules remove`, `pos-cli exec liquid` and the Liquid evaluator |
+  | `instance:records:read` / `instance:records:write` | read / change records (GUI Database, GraphQL) |
+  | `instance:users:read` / `instance:users:write` | read / change users (GUI Users, GraphQL). A user's credentials — `jwt_token`, `temporary_token`, `otp`, `authenticate`, `encrypted_password`, `authentications` — need `instance:users:write`: reading a user is not becoming them |
+  | `instance:constants:read` / `instance:constants:write` | `pos-cli constants list` / `set`, `unset` |
+  | `instance:documents:read` / `instance:documents:write` | read / change search documents and embeddings |
+  | `instance:background_jobs:read` / `instance:background_jobs:write` | the GUI's Background Jobs / retrying and deleting jobs |
+  | `instance:data_import:read` | `pos-cli data export` (every record and user, without their authentication tokens) |
+  | `instance:data_import:write` | `pos-cli data import`, `data update`, `uploads push` |
+  | `instance:data:clean` | `pos-cli data clean`; with `--include-schema` also `instance:code:write` and `instance:constants:write`, since it deletes the code and constants too |
+  | `instance:notifications:read` / `instance:notifications:send` | read sent notifications / send email, SMS, API calls from a template (an inline email, SMS or API call is Liquid you write, so it also needs `instance:code:write`) |
+  | `instance:activities:read` / `instance:activities:write` | read / change activities and feeds |
+  | `instance:versions:read` | the change history of records and users (`admin_versions`) |
 
-  `code:write`, `instance:manage` and `data:clean` each amount to full access in practice: code — deployed, or Liquid evaluated — can run any mutation, a backup or clone carries every secret, and a clean destroys everything.
+  `instance:code:write`, `instance:backups:write`, `instance:clones:write` and `instance:data:clean` each amount to full access in practice: code — deployed, or Liquid evaluated — can run any mutation, a backup or clone carries every secret, and a clean destroys everything.
 
-  A GraphQL query or mutation needs the scopes of everything it selects, at any depth, worked out before it runs: every root field, every type it reaches (a user needs `users:read` even under a record's `related_user`, a record `records:read`), and some fields and arguments of their own (a user's credentials need `users:write`, `remote_records` / `remote_users` need `records:read` / `users:read` and never fetch a private address, `current_user` needs nothing). The Instance refuses anything else, and pos-cli reports it as `This token does not have the records:write scope needed for this on <instance>` rather than as a bad token. `pos-cli env refresh-token` cannot help with that refusal: the token is valid, it just does not have that scope. With a limited token `gui serve` shows a **Limited token** badge listing its scopes and hides what would be refused, and `gui serve --sync` refuses to start without `code:write`.
+  A GraphQL query or mutation needs the scopes of everything it selects, at any depth, worked out before it runs: every root field, every type it reaches (a user needs `instance:users:read` even under a record's `related_user`, a record `instance:records:read`), and some fields and arguments of their own (a user's credentials need `instance:users:write`, `remote_records` / `remote_users` need `instance:records:read` / `instance:users:read` and never fetch a private address, `current_user` needs nothing). The Instance refuses anything else, and pos-cli reports it as `This token does not have the instance:records:write scope needed for this on <instance>` rather than as a bad token. `pos-cli env refresh-token` cannot help with that refusal: the token is valid, it just does not have that scope. With a limited token `gui serve` shows a **Limited token** badge listing its scopes and hides what would be refused, and `gui serve --sync` refuses to start without `instance:code:write`.
 * **Expiry** — one hour, one day, one week or never.
 * **Two-factor enforcement** — on an account without 2FA there is no choice: the token follows the account, needing no session until you enable 2FA or your Partner starts requiring it, and a session from then on. On an account with 2FA the token is enforced unless you exempt it. An enforced token behaves like any other for an account with 2FA, and stays enforced if 2FA is later turned off — it then stops working rather than becoming unprotected, and pos-cli says so instead of asking for a code: each Instance asks for a [session](#instance-sessions), started with a code the first time a command needs one. Scripted runs pass `POS_PORTAL_OTP_CODE` exactly as above. An unenforced token never asks for a code — meant for server-side integrations with nobody to type one — and the portal asks for your code when you create it instead. Treat it as the password-equivalent it is: revoke it in the portal the moment it may have leaked.
 

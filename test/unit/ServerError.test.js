@@ -90,12 +90,12 @@ describe('ServerError', () => {
 
     test('names the missing scope and the instance, and never suggests refresh-token as a fix', async () => {
       await ServerError.handler(refusal('https://shop.example.com/api/app_builder/marketplace_releases', {
-        required_scopes: ['code:write'],
-        errors: [{ message: 'This token does not have the code:write scope' }]
+        required_scopes: ['instance:code:write'],
+        errors: [{ message: 'This token does not have the instance:code:write scope' }]
       }));
 
       const [message, options] = logger.Error.mock.calls[0];
-      expect(message).toContain('This token does not have the code:write scope needed for this on shop.example.com.');
+      expect(message).toContain('This token does not have the instance:code:write scope needed for this on shop.example.com.');
       expect(message).toContain('Partner Portal Tokens page');
       expect(message).not.toContain('To refresh your token');
       expect(options).toEqual(expect.objectContaining({ exit: true }));
@@ -104,21 +104,21 @@ describe('ServerError', () => {
 
     test('names every missing scope of a GraphQL operation, and keeps a graph session alive', async () => {
       await ServerError.handler(refusal('https://shop.example.com/api/graph', {
-        required_scopes: ['records:write', 'users:write']
+        required_scopes: ['instance:records:write', 'instance:users:write']
       }));
 
       const [message, options] = logger.Error.mock.calls[0];
-      expect(message).toContain('the records:write and users:write scopes');
+      expect(message).toContain('the instance:records:write and instance:users:write scopes');
       expect(options).toEqual(expect.objectContaining({ exit: false }));
     });
 
     test.each([
-      ['GraphQL-shaped errors', [{ message: 'Liquid needs code:write' }]],
-      ['plain string errors', ['Liquid needs code:write']]
+      ['GraphQL-shaped errors', [{ message: 'Liquid needs instance:code:write' }]],
+      ['plain string errors', ['Liquid needs instance:code:write']]
     ])('falls back to the reason in %s when no scope is named', async (_name, errors) => {
       await ServerError.handler(refusal('https://shop.example.com/api/app_builder/liquid_exec', { errors }));
 
-      expect(logger.Error.mock.calls[0][0]).toContain("This token's scopes do not allow this on shop.example.com.\nLiquid needs code:write");
+      expect(logger.Error.mock.calls[0][0]).toContain("This token's scopes do not allow this on shop.example.com.\nLiquid needs instance:code:write");
     });
 
     test('leaves any other 403 to the default report', async () => {

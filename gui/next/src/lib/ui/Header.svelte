@@ -258,8 +258,8 @@ nav a:hover .label {
 
     <nav>
       <ul>
-        <!-- the table list is admin_tables (code:read); the records themselves need records:read -->
-        {#if preferencesState.header.includes('database') && can(connectionState.online, 'records:read') && can(connectionState.online, 'code:read')}
+        <!-- the table list is admin_tables (instance:code:read); the records themselves need instance:records:read -->
+        {#if preferencesState.header.includes('database') && can(connectionState.online, 'instance:records:read') && can(connectionState.online, 'instance:code:read')}
         <li>
           <a href="/database" class:active={page.url.pathname.startsWith('/database')} onfocus={preloadTables} onmouseover={preloadTables}>
             <Icon icon="database" />
@@ -270,7 +270,7 @@ nav a:hover .label {
         </li>
         {/if}
 
-        {#if preferencesState.header.includes('users') && can(connectionState.online, 'users:read')}
+        {#if preferencesState.header.includes('users') && can(connectionState.online, 'instance:users:read')}
         <li>
           <a href="/users" class:active={page.url.pathname.startsWith('/users')}>
             <Icon icon="users" />
@@ -281,7 +281,7 @@ nav a:hover .label {
         </li>
         {/if}
 
-        {#if preferencesState.header.includes('logs') && can(connectionState.online, 'logs:read')}
+        {#if preferencesState.header.includes('logs') && can(connectionState.online, 'instance:logs:read')}
         <li>
           <a href="/logs" class:active={page.url.pathname === '/logs'}>
             <Icon icon="log" />
@@ -314,8 +314,8 @@ nav a:hover .label {
         </li>
         {/if}
 
-        <!-- admin_background_jobs returns each job's Liquid, so it needs code:read as well -->
-        {#if preferencesState.header.includes('backgroundJobs') && can(connectionState.online, 'background_jobs:read') && can(connectionState.online, 'code:read')}
+        <!-- admin_background_jobs returns each job's Liquid, so it needs instance:code:read as well -->
+        {#if preferencesState.header.includes('backgroundJobs') && can(connectionState.online, 'instance:background_jobs:read') && can(connectionState.online, 'instance:code:read')}
         <li>
           <a href="/backgroundJobs" class:active={page.url.pathname.startsWith('/backgroundJobs')}>
             <Icon icon="backgroundJob" />
@@ -326,7 +326,7 @@ nav a:hover .label {
         </li>
         {/if}
 
-        {#if preferencesState.header.includes('constants') && can(connectionState.online, 'constants:read')}
+        {#if preferencesState.header.includes('constants') && can(connectionState.online, 'instance:constants:read')}
         <li>
           <a href="/constants" class:active={page.url.pathname.startsWith('/constants')}>
             <Icon icon="constant" />
@@ -337,7 +337,7 @@ nav a:hover .label {
         </li>
         {/if}
 
-        {#if preferencesState.header.includes('liquid') && can(connectionState.online, 'code:write')}
+        {#if preferencesState.header.includes('liquid') && can(connectionState.online, 'instance:code:write')}
         <li>
           <a href={serverUrl('/gui/liquid')}>
             <Icon icon="liquid" />

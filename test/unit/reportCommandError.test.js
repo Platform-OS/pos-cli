@@ -36,11 +36,11 @@ describe('reportCommandError', () => {
 
   test('names the missing scope and where to get it', async () => {
     const error = refusal('insufficient_scope');
-    error.response.body.required_scopes = ['code:write'];
+    error.response.body.required_scopes = ['instance:code:write'];
     await reportCommandError(error, { prefix: 'Deploy failed' });
 
     const [message] = logger.Error.mock.calls[0];
-    expect(message).toContain('This token does not have the code:write scope needed for this on partners.platformos.com.');
+    expect(message).toContain('This token does not have the instance:code:write scope needed for this on partners.platformos.com.');
     expect(message).toContain('Create a token with it on the Partner Portal Tokens page.');
   });
 
@@ -48,7 +48,7 @@ describe('reportCommandError', () => {
   // DEPLOY_SERVICE_URL). What it recorded is what a later report names.
   test('names the instance the Gateway recorded, not the host the request went to', async () => {
     const error = refusal('insufficient_scope');
-    error.response.body.required_scopes = ['code:write'];
+    error.response.body.required_scopes = ['instance:code:write'];
     error.instance = 'https://my-app.example.com';
     await reportCommandError(error);
 

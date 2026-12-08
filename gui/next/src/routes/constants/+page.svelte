@@ -349,7 +349,7 @@ li {
     </form>
   </nav>
 
-  {#if can(connectionState.online, 'constants:write')}
+  {#if can(connectionState.online, 'instance:constants:write')}
   <section class="create">
     <form onsubmit={create}>
       <fieldset>
@@ -368,15 +368,15 @@ li {
   </section>
   {/if}
 
-  {#if !can(connectionState.online, 'constants:read')}
-  <p class="noAccess">This token does not have the constants:read scope, so the constants of this instance cannot be shown.</p>
+  {#if !can(connectionState.online, 'instance:constants:read')}
+  <p class="noAccess">This token does not have the instance:constants:read scope, so the constants of this instance cannot be shown.</p>
   {/if}
 
   <ul>
 
     {#each items as item, index (item.name)}
       <li class:hidden={filter && isFiltered(item)} class:highlighted={highlightState.constant === item.name} in:fade={{ duration: 100, delay: 10 * index }}>
-        {#if can(connectionState.online, 'constants:write')}
+        {#if can(connectionState.online, 'instance:constants:write')}
         <form class="delete" onsubmit={remove}>
           <input type="hidden" name="name" value={item.name}>
           <button type="submit" title="Delete constant">
@@ -389,7 +389,7 @@ li {
           <label for={item.name}>{item.name}</label>
           <input type="hidden" name="name" value={item.name}>
           <fieldset>
-            <input class:exposed={item.exposed} disabled={!item.exposed} readonly={!can(connectionState.online, 'constants:write')} name="value" value={item.value} id={item.name} oninput={() => item.changed = true}>
+            <input class:exposed={item.exposed} disabled={!item.exposed} readonly={!can(connectionState.online, 'instance:constants:write')} name="value" value={item.value} id={item.name} oninput={() => item.changed = true}>
             <button
               type="button"
               class="toggleExposition"
@@ -402,7 +402,7 @@ li {
               <Icon icon={item.exposed ? 'eyeStriked' : 'eye'} />
             </button>
           </fieldset>
-          {#if can(connectionState.online, 'constants:write')}
+          {#if can(connectionState.online, 'instance:constants:write')}
           <button type="submit" class="button" class:needed={items[index].changed}>Save</button>
           {/if}
         </form>

@@ -5,47 +5,24 @@ import {
   tokenRefusalMessage
 } from '#lib/utils/tokenScopes.js';
 
-// The same rule the Partner Portal and the Instance apply; a difference here would only make
-// the GUI hide or offer the wrong things, but it should not be one.
+// The Partner Portal resolves the rules (wildcards, secret reads, a write covering its read)
+// and reports the scopes a token holds by name: pos-cli only looks a name up.
 describe('permits', () => {
-  test('`*` covers everything, including scopes added later', () => {
-    expect(permits(['*'], 'code:write')).toBe(true);
-    expect(permits(['*'], 'something:new')).toBe(true);
+  test('a scope is permitted when the Portal lists it, and only then', () => {
+    expect(permits(['instance:records:read', 'instance:users:write'], 'instance:records:read')).toBe(true);
+    expect(permits(['instance:records:read'], 'instance:records:write')).toBe(false);
   });
 
-  test('`*:read` covers every read and no write', () => {
-    expect(permits(['*:read'], 'records:read')).toBe(true);
-    expect(permits(['*:read'], 'future:read')).toBe(true);
-    expect(permits(['*:read'], 'records:write')).toBe(false);
-    expect(permits(['*:read'], 'data:clean')).toBe(false);
+  test('applies no rule of its own: a pattern in the list is just a name', () => {
+    expect(permits(['*'], 'instance:code:write')).toBe(false);
+    expect(permits(['instance:*:read'], 'instance:records:read')).toBe(false);
+    expect(permits(['instance:users:write'], 'instance:users:read')).toBe(false);
   });
 
-  test('`*:read` does not cover the reads that hand over a secret', () => {
-    expect(permits(['*:read'], 'constants:read')).toBe(false);
-    expect(permits(['*:read'], 'data_import:read')).toBe(false);
-    expect(permits(['*:read'], 'notifications:read')).toBe(false);
-    expect(permits(['*:read', 'constants:read'], 'constants:read')).toBe(true);
-  });
-
-  test('a write means read + write: it covers the read of the same subject, a secret read only with its write', () => {
-    expect(permits(['records:write'], 'records:write')).toBe(true);
-    expect(permits(['users:write'], 'users:read')).toBe(true);
-    expect(permits(['instance:manage'], 'instance:read')).toBe(true);
-    expect(permits(['notifications:send'], 'notifications:read')).toBe(false);
-    expect(permits(['constants:write'], 'constants:read')).toBe(true);
-    expect(permits(['data_import:write'], 'data_import:read')).toBe(true);
-  });
-
-  test('a scope covers nothing about another subject, and a read never covers a write', () => {
-    expect(permits(['users:write'], 'records:read')).toBe(false);
-    expect(permits(['users:read'], 'users:write')).toBe(false);
-    expect(permits(['records:*'], 'records:write')).toBe(false);
-  });
-
-  test('no scopes at all is full access, an empty list is none', () => {
-    expect(permits(null, 'code:write')).toBe(true);
-    expect(permits(undefined, 'code:write')).toBe(true);
-    expect(permits([], 'logs:read')).toBe(false);
+  test('no list at all is full access, an empty list is none', () => {
+    expect(permits(null, 'instance:code:write')).toBe(true);
+    expect(permits(undefined, 'instance:code:write')).toBe(true);
+    expect(permits([], 'instance:logs:read')).toBe(false);
   });
 });
 

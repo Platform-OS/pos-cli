@@ -125,11 +125,11 @@ describe('portals', () => {
       expect(describeRules({ rules: [
         { endpoint: 'production', all_instances: true, scopes: ['*:read'] },
         { endpoint: 'staging', all_instances: false, instance_count: 2, scopes: ['*'] },
-        { endpoint: null, all_instances: true, scopes: ['logs:read'] }
+        { endpoint: null, all_instances: true, scopes: ['instance:logs:read'] }
       ] })).toEqual([
         'production, all instances: *:read',
         'staging, 2 chosen instances: *',
-        'every endpoint, all instances: logs:read'
+        'every endpoint, all instances: instance:logs:read'
       ]);
     });
 

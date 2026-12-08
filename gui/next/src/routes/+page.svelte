@@ -370,7 +370,7 @@ footer ul {
 
 
     <!-- hidden where the token's scopes would refuse it, as in the header -->
-    {#if can(connectionState.online, 'records:read') && can(connectionState.online, 'code:read')}
+    {#if can(connectionState.online, 'instance:records:read') && can(connectionState.online, 'instance:code:read')}
     <li class="application" class:showDescription={showDescriptionFor.includes('database')}>
       <a href="/database" onfocus={preloadTables} onmouseover={preloadTables}>
         <div class="icon">
@@ -402,7 +402,7 @@ footer ul {
     </li>
     {/if}
 
-    {#if can(connectionState.online, 'users:read')}
+    {#if can(connectionState.online, 'instance:users:read')}
     <li class="application" class:showDescription={showDescriptionFor.includes('users')}>
       <a href="/users">
         <div class="icon">
@@ -432,7 +432,7 @@ footer ul {
     </li>
     {/if}
 
-    {#if can(connectionState.online, 'logs:read')}
+    {#if can(connectionState.online, 'instance:logs:read')}
     <li class="application" class:showDescription={showDescriptionFor.includes('logs')}>
       <a href="/logs">
         <div class="icon">
@@ -464,7 +464,7 @@ footer ul {
     </li>
     {/if}
 
-    {#if can(connectionState.online, 'background_jobs:read') && can(connectionState.online, 'code:read')}
+    {#if can(connectionState.online, 'instance:background_jobs:read') && can(connectionState.online, 'instance:code:read')}
     <li class="application" class:showDescription={showDescriptionFor.includes('backgroundJobs')}>
       <a href="/backgroundJobs">
         <div class="icon">
@@ -495,7 +495,7 @@ footer ul {
     </li>
     {/if}
 
-    {#if can(connectionState.online, 'constants:read')}
+    {#if can(connectionState.online, 'instance:constants:read')}
     <li class="application" class:showDescription={showDescriptionFor.includes('constants')}>
       <a href="/constants">
         <div class="icon">
@@ -531,7 +531,7 @@ footer ul {
 
   <ul class="applications">
 
-    {#if can(connectionState.online, 'code:write')}
+    {#if can(connectionState.online, 'instance:code:write')}
     <li class="application" class:showDescription={showDescriptionFor.includes('liquid')}>
       <a href={serverUrl('/gui/liquid')}>
         <div class="icon" style="color: #aeb0b3;">

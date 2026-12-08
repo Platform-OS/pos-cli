@@ -49,7 +49,7 @@ test('a token with full access sees every tool on the home page', async ({ page 
 // asked the instance for admin_tables, which the token cannot read.
 test('a limited token sees only the tools its scopes allow on the home page', async ({ page }) => {
   const seen = [];
-  await serveAs(page, ['logs:read'], { seen });
+  await serveAs(page, ['instance:logs:read'], { seen });
   await page.goto('./');
 
   // /info has been applied once the badge is up; before that every tile is shown
@@ -71,7 +71,7 @@ test('a change the token\'s scopes refuse is reported as a failure', async ({ pa
   await serveAs(page, null, {
     graph: query => {
       if(query.includes('constant_set(')){
-        return { status: 403, json: { error: 'insufficient_scope', required_scopes: ['constants:write'] } };
+        return { status: 403, json: { error: 'insufficient_scope', required_scopes: ['instance:constants:write'] } };
       }
       if(query.includes('constants(')){
         return { json: { data: { constants: { results: [{ name: 'SCOPED_CONSTANT', value: 'VALUE', updated_at: new Date().toISOString() }] } } } };
@@ -88,7 +88,7 @@ test('a change the token\'s scopes refuse is reported as a failure', async ({ pa
   await page.getByRole('button', { name: 'Save' }).click();
 
   const errors = page.locator('.notification.error:not(.disabled)');
-  await expect(errors.filter({ hasText: 'It needs constants:write.' })).toBeVisible();
+  await expect(errors.filter({ hasText: 'It needs instance:constants:write.' })).toBeVisible();
   await expect(errors.filter({ hasText: 'Failed to update SCOPED_CONSTANT constant' })).toBeVisible();
   await expect(page.getByText('Constant SCOPED_CONSTANT updated')).toHaveCount(0);
   expect(pageErrors).toEqual([]);

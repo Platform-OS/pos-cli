@@ -448,7 +448,7 @@ describe('a rejected stored credential says how it is fixed', () => {
   // The token is valid, so a refresh hands back one with the same scopes: the advice `auth` carries
   // everywhere else is the one thing that cannot help here.
   test.each([
-    ['insufficient_scope', 'INSUFFICIENT_SCOPE', { required_scopes: ['records:write'] }],
+    ['insufficient_scope', 'INSUFFICIENT_SCOPE', { required_scopes: ['instance:records:write'] }],
     ['instance_not_covered', 'INSTANCE_NOT_COVERED', {}],
     ['two_factor_not_enabled', 'TWO_FACTOR_NOT_ENABLED', {}]
   ])('a token refused with %s is told so, and not sent to refresh-token', async (error, code, extra) => {
@@ -460,10 +460,10 @@ describe('a rejected stored credential says how it is fixed', () => {
   });
 
   test('a missing scope is named, and kept as a field', async () => {
-    const result = await runTool(refused(tokenRefusal('insufficient_scope', { required_scopes: ['records:write'] })), { env: 'staging' }, context());
+    const result = await runTool(refused(tokenRefusal('insufficient_scope', { required_scopes: ['instance:records:write'] })), { env: 'staging' }, context());
 
-    expect(result.error.message).toContain('records:write');
-    expect(result.error.details.requiredScopes).toEqual(['records:write']);
+    expect(result.error.message).toContain('instance:records:write');
+    expect(result.error.details.requiredScopes).toEqual(['instance:records:write']);
   });
 
   // A second factor this process cannot type was `internal`, "a defect in pos-cli".

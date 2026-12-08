@@ -180,7 +180,7 @@ nav {
 
     <div id="viewOptions">
 
-      {#if can(connectionState.online, 'records:write')}
+      {#if can(connectionState.online, 'instance:records:write')}
       <button class="button" title="Create new record" onclick={event => { event.preventDefault(); databaseState.record = {}; }}>
         <Icon icon="plus" />
         <span class="label">Create new record</span>
