@@ -4,7 +4,7 @@
 
 ### Security
 
-* **Updated transitive dependencies with security advisories:** `cross-spawn` 7.0.6 → 7.1.2, `minimatch` 11.0.9 → 11.0.12 and `tar` 7.5.22 → 7.5.24.
+* **Updated transitive dependencies with security advisories:** `cross-spawn` 7.0.6 → 7.1.2, `minimatch` 11.0.9 → 11.0.12 and `tar` 7.5.22 → 8.1.7. `tar` is forced to 8 with an `overrides` entry, because `pacote` still asks for `tar` 7; that only affects yeoman-environment's install-a-generator-from-npm path, which pos-cli doesn't use.
 
 ### Fixes
 
