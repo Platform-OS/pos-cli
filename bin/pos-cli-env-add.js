@@ -21,7 +21,7 @@ program
   )
   .option(
     '--portal <name>',
-    'use the global token of a portal added with pos-cli portal add, instead of a token for this instance alone. Example: shared'
+    'use the personal token of a portal added with pos-cli portal add, instead of a token for this instance alone. Example: shared'
   )
   .option(
     '--otp-code <otpCode>',

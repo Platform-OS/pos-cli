@@ -81,24 +81,24 @@ For scripted runs, set `POS_PORTAL_OTP_CODE`: it works for **every** command, wh
 
 pos-cli stops after three rejected codes. The Partner Portal locks an account for 15 minutes after five, and that counter is shared with the web UI, so the remaining attempts are left for you to spend deliberately. If the account is already locked, pos-cli says so and stops without asking for a code — while the lock holds, even a correct code is refused unread.
 
-#### Global Tokens
+#### Personal Tokens
 
-There are two ways to use a global token, and neither writes one into a project's `.pos`, which is copied, committed and shared far more freely than your own settings:
+There are two ways to use a personal token, and neither writes one into a project's `.pos`, which is copied, committed and shared far more freely than your own settings:
 
 * **On your own machine**, let pos-cli make one and keep it outside the project — see [Portals](#portals): `pos-cli portal add <name> --url <partner portal url>`, then `pos-cli env add <environment> --url <url> --portal <name>`.
 * **In a script or CI**, create one on your account's **Tokens** page in the Partner Portal, keep it in the CI's secret store, and hand it over in the environment, where it is used for that run alone:
 
-      MPKIT_URL=https://my-app-staging.staging.oregon.platform-os.com MPKIT_TOKEN=[global token] pos-cli deploy
+      MPKIT_URL=https://my-app-staging.staging.oregon.platform-os.com MPKIT_TOKEN=[personal token] pos-cli deploy
 
-  pos-cli recognises a global token by its `posg_` prefix, so `MPKIT_EMAIL` is not needed for one (a token for one Instance still needs all three). If only some of `MPKIT_URL`, `MPKIT_EMAIL` and `MPKIT_TOKEN` are set, pos-cli says which are missing and takes the environment from `.pos`.
+  pos-cli recognises a personal token by its `posp_` prefix (`posg_` for one made before global tokens were renamed), so `MPKIT_EMAIL` is not needed for one (a token for one Instance still needs all three). If only some of `MPKIT_URL`, `MPKIT_EMAIL` and `MPKIT_TOKEN` are set, pos-cli says which are missing and takes the environment from `.pos`.
 
-`pos-cli env add --token` refuses a global token and says which of the two to use instead. An environment that already holds one in `.pos`, added by an earlier version, keeps working; replace it with `--portal` when you can.
+`pos-cli env add --token` refuses a personal token and says which of the two to use instead. An environment that already holds one in `.pos`, added by an earlier version, keeps working; replace it with `--portal` when you can.
 
-> **Requirements.** Global tokens need **pos-cli 6.9.0 or later**: earlier versions send the global token itself to the Instance, which every Instance refuses (they answer 401 and suggest `env refresh-token`, which cannot help). The Instance must also run a platformOS release that accepts global tokens; one that does not yet refuses them, and pos-cli says so. Until it is upgraded, use a token for that Instance alone there (`pos-cli env add <environment> --url <url>`, without `--token` or `--portal`).
+> **Requirements.** Personal tokens need **pos-cli 6.9.0 or later**: earlier versions send the personal token itself to the Instance, which every Instance refuses (they answer 401 and suggest `env refresh-token`, which cannot help). The Instance must also run a platformOS release that accepts personal tokens; one that does not yet refuses them, and pos-cli says so. Until it is upgraded, use a token for that Instance alone there (`pos-cli env add <environment> --url <url>`, without `--token` or `--portal`).
 
-**Always use the Instance's system URL** — the one under the stack's own domain, as above — never a custom domain added to the Instance. A custom domain resolves wherever its owner points it, so a global token sent there can be captured, and it then works on every other Instance the token reaches, not just that one.
+**Always use the Instance's system URL** — the one under the stack's own domain, as above — never a custom domain added to the Instance. A custom domain resolves wherever its owner points it, so a personal token sent there can be captured, and it then works on every other Instance the token reaches, not just that one.
 
-You do not need two-factor authentication on your account to create a global token, but it decides how the token treats a second factor — see **Two-factor enforcement** below.
+You do not need two-factor authentication on your account to create a personal token, but it decides how the token treats a second factor — see **Two-factor enforcement** below.
 
 When you create one you choose:
 
@@ -132,11 +132,11 @@ When you create one you choose:
 * **Expiry** — one hour, one day, one week or never.
 * **Two-factor enforcement** — on an account without 2FA there is no choice: the token follows the account, needing no session until you enable 2FA or your Partner starts requiring it, and a session from then on. On an account with 2FA the token is enforced unless you exempt it. An enforced token behaves like any other for an account with 2FA, and stays enforced if 2FA is later turned off — it then stops working rather than becoming unprotected, and pos-cli says so instead of asking for a code: each Instance asks for a [session](#instance-sessions), started with a code the first time a command needs one. Scripted runs pass `POS_PORTAL_OTP_CODE` exactly as above. An unenforced token never asks for a code — meant for server-side integrations with nobody to type one — and the portal asks for your code when you create it instead. Treat it as the password-equivalent it is: revoke it in the portal the moment it may have leaked.
 
-A global token is **never sent to an Instance itself**: an Instance runs tenant-authored code, and a token that reaches many Instances must not be handed to any one of them. Before a command talks to an Instance, pos-cli trades the global token at the Partner Portal for a token bound to that Instance alone, and uses that one — for the command and every process it starts. The bound token is cached until shortly before it expires (on the portal for `--portal` environments, in memory for `MPKIT_*`, in the environment's `.pos` entry for one added with `--token` by an earlier version), and a new one is bound when it ends or when it is refused. A cached bound token is used without asking the Portal anything; it never outlives the two-factor session it was bound from. The Instance refuses the global token itself.
+A personal token is **never sent to an Instance itself**: an Instance runs tenant-authored code, and a token that reaches many Instances must not be handed to any one of them. Before a command talks to an Instance, pos-cli trades the personal token at the Partner Portal for a token bound to that Instance alone, and uses that one — for the command and every process it starts. The bound token is cached until shortly before it expires (on the portal for `--portal` environments, in memory for `MPKIT_*`, in the environment's `.pos` entry for one added with `--token` by an earlier version), and a new one is bound when it ends or when it is refused. A cached bound token is used without asking the Portal anything; it never outlives the two-factor session it was bound from. The Instance refuses the personal token itself.
 
 #### Portals
 
-Rather than pasting a global token into each environment, sign in to the Partner Portal once and let every environment use that token:
+Rather than pasting a personal token into each environment, sign in to the Partner Portal once and let every environment use that token:
 
     pos-cli portal add shared --url https://partners.platformos.com
     pos-cli env add staging --url https://my-app-staging.staging.oregon.platform-os.com --portal shared

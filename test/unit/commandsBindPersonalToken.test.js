@@ -1,13 +1,13 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // The commands that start other processes or long-running work -- deploy, sync, gui serve --
-// hand their credentials on in MARKETPLACE_*. A global token must reach them already bound to
+// hand their credentials on in MARKETPLACE_*. A personal token must reach them already bound to
 // the instance: the Portal trades it, and nothing downstream ever sees the global one. These
 // run the real bin scripts and the real fetchSettings / bindToInstance; only the Portal's
 // answer and the work the command would then do are stubbed.
 
-const GLOBAL = 'posg_root_global_token';
-const BOUND = 'posg_bound_to_ci';
+const GLOBAL = 'posp_root_personal_token';
+const BOUND = 'posp_bound_to_ci';
 
 vi.mock('#lib/logger.js', () => ({
   default: { Debug: vi.fn(), Warn: vi.fn(), Error: vi.fn(), Info: vi.fn(), Success: vi.fn(), Print: vi.fn() }
@@ -19,7 +19,7 @@ vi.mock('#lib/program.js', () => ({ get program() { return programs.current; } }
 
 vi.mock('#lib/portal.js', async (importOriginal) => {
   const original = await importOriginal();
-  original.default.bindGlobalToken = vi.fn(async () => ({ access_token: BOUND, expires_in: 3600 }));
+  original.default.bindPersonalToken = vi.fn(async () => ({ access_token: BOUND, expires_in: 3600 }));
   return original;
 });
 
@@ -75,7 +75,7 @@ describe('a global MPKIT_TOKEN reaches what a command starts bound to the instan
     await vi.waitFor(() => expect(strategy.run).toHaveBeenCalled());
     expectBound(strategy.run.mock.calls[0][0].opts.env);
     expect(strategy.run.mock.calls[0][0].opts.authData.token).toBe(BOUND);
-    expect(Portal.bindGlobalToken).toHaveBeenCalledWith(expect.objectContaining({ token: GLOBAL, instanceHost: 'ci.example.com' }));
+    expect(Portal.bindPersonalToken).toHaveBeenCalledWith(expect.objectContaining({ token: GLOBAL, instanceHost: 'ci.example.com' }));
   });
 
   test('sync', async () => {

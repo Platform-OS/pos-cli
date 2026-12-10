@@ -1,7 +1,7 @@
 // Shared authentication utilities for mcp-min tools
 import files from '../lib/files.js';
 import { settingsFromDotPos, settingsFromEnv } from '../lib/settings.js';
-import { bindToInstance } from '../lib/globalBinding.js';
+import { bindToInstance } from '../lib/personalBinding.js';
 import { renewPortalCommand } from '../lib/portals.js';
 import { mask } from './redact.js';
 import { ToolError } from './tool-error.js';
@@ -66,8 +66,8 @@ export function refreshTokenRemedy(auth) {
  */
 export async function resolveAuth(params, ctx = {}, options = {}) {
   let auth = await resolve(params, ctx, options);
-  // A global token is never sent to an instance: tools get one bound to it, as the CLI does in
-  // fetchSettings (lib/globalBinding.js). An anonymous tool sends no credential at all.
+  // A personal token is never sent to an instance: tools get one bound to it, as the CLI does in
+  // fetchSettings (lib/personalBinding.js). An anonymous tool sends no credential at all.
   if (!options.anonymous) auth = { ...(await bindToInstance(auth, environmentOf(auth.source))), source: auth.source };
   // `runTool` builds meta.auth from this. Recording it here is what lets a tool stop assembling
   // the same masked block itself, and keeps it out of the thirteen that used to.

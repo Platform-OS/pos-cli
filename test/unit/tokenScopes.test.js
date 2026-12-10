@@ -63,7 +63,7 @@ describe('an insufficient-scope refusal', () => {
   });
 });
 
-describe('the Partner Portal refusals of a global token', () => {
+describe('the Partner Portal refusals of a personal token', () => {
   const refusal = (error, statusCode = 403) => ({ statusCode, response: { body: { error, errors: ['x'] } } });
 
   // two_factor_not_enabled is a two-factor refusal, which the Portal answers 401.

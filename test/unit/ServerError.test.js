@@ -38,7 +38,7 @@ describe('ServerError', () => {
    */
   // A token missing a scope is valid; it is just not allowed to do this. The 401 advice
   // -- refresh the token -- would only mint another one with the same scopes.
-  describe('the Partner Portal refusing a global token', () => {
+  describe('the Partner Portal refusing a personal token', () => {
     const refusal = (error) => ({
       name: 'StatusCodeError',
       statusCode: 403,

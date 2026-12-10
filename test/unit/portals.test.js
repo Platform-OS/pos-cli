@@ -13,21 +13,21 @@ vi.mock('#lib/portal.js', () => ({
   default: {
     url: () => 'https://partners.platformos.com',
     tokenInfo: vi.fn(),
-    requestGlobalTokenDevice: vi.fn(),
-    fetchGlobalToken: vi.fn(),
-    revokeGlobalToken: vi.fn()
+    requestPersonalTokenDevice: vi.fn(),
+    fetchPersonalToken: vi.fn(),
+    revokePersonalToken: vi.fn()
   }
 }));
 
 import Portal from '#lib/portal.js';
 import logger from '#lib/logger.js';
 import { getPortal, portalsPath, readPortals, storePortal } from '#lib/portals.js';
-import { addPortal, describeRules, removePortalCommand, waitForGlobalToken } from '#lib/portals/commands.js';
+import { addPortal, describeRules, removePortalCommand, waitForPersonalToken } from '#lib/portals/commands.js';
 import { settingsFromDotPos } from '#lib/settings.js';
 import addEnv from '#lib/envs/add.js';
 import { readSession, persistSession } from '#lib/twoFactorSession.js';
 
-const GLOBAL_TOKEN = 'global-token-value';
+const PERSONAL_TOKEN = 'personal-token-value';
 
 const pending = () => Object.assign(new Error('400'), { statusCode: 400, response: { body: { error: 'authorization_pending' } } });
 
@@ -70,10 +70,10 @@ describe('portals', () => {
     });
 
     test.skipIf(process.platform === 'win32')('is written for its owner only', () => {
-      storePortal('shared', { url: 'https://partners.platformos.com', token: GLOBAL_TOKEN });
+      storePortal('shared', { url: 'https://partners.platformos.com', token: PERSONAL_TOKEN });
 
       expect(fs.statSync(portalsPath()).mode & 0o777).toBe(0o600);
-      expect(getPortal('shared').token).toBe(GLOBAL_TOKEN);
+      expect(getPortal('shared').token).toBe(PERSONAL_TOKEN);
     });
 
     test('never resolves a name from Object.prototype', () => {
@@ -92,12 +92,12 @@ describe('portals', () => {
 
   describe('pos-cli portal add', () => {
     beforeEach(() => {
-      Portal.requestGlobalTokenDevice.mockResolvedValue({
+      Portal.requestPersonalTokenDevice.mockResolvedValue({
         device_code: 'device-code', user_code: 'ABCD-EFGH', interval: 0, expires_in: 5,
-        verification_uri_complete: 'http://localhost:4000/global_token_device?user_code=ABCDEFGH'
+        verification_uri_complete: 'http://localhost:4000/personal_token_device?user_code=ABCDEFGH'
       });
-      Portal.fetchGlobalToken.mockRejectedValueOnce(pending()).mockResolvedValueOnce({
-        access_token: GLOBAL_TOKEN, credential_id: 7, email: 'me@example.com', scopes: ['*'], all_instances: true,
+      Portal.fetchPersonalToken.mockRejectedValueOnce(pending()).mockResolvedValueOnce({
+        access_token: PERSONAL_TOKEN, credential_id: 7, email: 'me@example.com', scopes: ['*'], all_instances: true,
         two_factor_mode: 'enforced', expires_in: 30 * 86400
       });
     });
@@ -105,10 +105,10 @@ describe('portals', () => {
     test('stores the approved token under the name, after waiting for the approval', async () => {
       await addPortal('shared', { url: 'http://localhost:4000/' });
 
-      expect(Portal.requestGlobalTokenDevice).toHaveBeenCalledWith({ portalUrl: 'http://localhost:4000', clientName: `shared on ${os.hostname()}` });
-      expect(Portal.fetchGlobalToken).toHaveBeenCalledTimes(2);
+      expect(Portal.requestPersonalTokenDevice).toHaveBeenCalledWith({ portalUrl: 'http://localhost:4000', clientName: `shared on ${os.hostname()}` });
+      expect(Portal.fetchPersonalToken).toHaveBeenCalledTimes(2);
       expect(getPortal('shared')).toEqual({
-        url: 'http://localhost:4000', token: GLOBAL_TOKEN, email: 'me@example.com', scopes: ['*'],
+        url: 'http://localhost:4000', token: PERSONAL_TOKEN, email: 'me@example.com', scopes: ['*'],
         expires_at: expect.any(String)
       });
     });
@@ -118,7 +118,7 @@ describe('portals', () => {
 
       const printed = [...logger.Info.mock.calls, ...logger.Success.mock.calls].flat().join('\n');
       expect(printed).toContain('ABCD-EFGH');
-      expect(printed).not.toContain(GLOBAL_TOKEN);
+      expect(printed).not.toContain(PERSONAL_TOKEN);
     });
 
     test('says what each rule allows, without naming instances', () => {
@@ -142,7 +142,7 @@ describe('portals', () => {
     // token approved on the wrong one is a token for the wrong instances.
     test('refuses to start without a Portal URL', async () => {
       await expect(addPortal('shared', {})).rejects.toThrow('--url');
-      expect(Portal.requestGlobalTokenDevice).not.toHaveBeenCalled();
+      expect(Portal.requestPersonalTokenDevice).not.toHaveBeenCalled();
       expect(getPortal('shared')).toBeUndefined();
     });
 
@@ -150,48 +150,48 @@ describe('portals', () => {
       storePortal('shared', { url: 'https://partners.platformos.com', token: 'old' });
 
       await expect(addPortal('shared', { url: 'http://localhost:4000' })).rejects.toThrow('already exists');
-      expect(Portal.requestGlobalTokenDevice).not.toHaveBeenCalled();
+      expect(Portal.requestPersonalTokenDevice).not.toHaveBeenCalled();
 
       await addPortal('shared', { url: 'http://localhost:4000', force: true });
-      expect(getPortal('shared').token).toBe(GLOBAL_TOKEN);
+      expect(getPortal('shared').token).toBe(PERSONAL_TOKEN);
       // The replaced token is revoked, not left live and forgotten.
-      expect(Portal.revokeGlobalToken).toHaveBeenCalledWith({ portalUrl: 'https://partners.platformos.com', token: 'old' });
+      expect(Portal.revokePersonalToken).toHaveBeenCalledWith({ portalUrl: 'https://partners.platformos.com', token: 'old' });
     });
 
     // The new token is stored either way; the old one is still live, so the operator is told.
     test('says so when the token --force replaced could not be revoked', async () => {
       storePortal('shared', { url: 'https://partners.platformos.com', token: 'old' });
-      Portal.revokeGlobalToken.mockRejectedValueOnce(new Error('fetch failed'));
+      Portal.revokePersonalToken.mockRejectedValueOnce(new Error('fetch failed'));
 
       await addPortal('shared', { url: 'http://localhost:4000', force: true });
 
-      expect(getPortal('shared').token).toBe(GLOBAL_TOKEN);
+      expect(getPortal('shared').token).toBe(PERSONAL_TOKEN);
       expect(logger.Warn).toHaveBeenCalledWith(expect.stringContaining('Could not revoke the token this replaced on https://partners.platformos.com'));
     });
 
     test('says so when the request is denied on the Portal', async () => {
-      Portal.fetchGlobalToken.mockReset().mockRejectedValue(
+      Portal.fetchPersonalToken.mockReset().mockRejectedValue(
         Object.assign(new Error('400'), { statusCode: 400, response: { body: { error: 'access_denied' } } })
       );
 
-      await expect(waitForGlobalToken({ portalUrl: 'x', deviceCode: 'd', interval: 0, expiresIn: 5 })).rejects.toThrow('denied');
+      await expect(waitForPersonalToken({ portalUrl: 'x', deviceCode: 'd', interval: 0, expiresIn: 5 })).rejects.toThrow('denied');
     });
   });
 
   test('pos-cli portal remove revokes the token and forgets it', async () => {
-    storePortal('shared', { url: 'http://localhost:4000', token: GLOBAL_TOKEN });
+    storePortal('shared', { url: 'http://localhost:4000', token: PERSONAL_TOKEN });
 
     await removePortalCommand('shared');
 
-    expect(Portal.revokeGlobalToken).toHaveBeenCalledWith({ portalUrl: 'http://localhost:4000', token: GLOBAL_TOKEN });
+    expect(Portal.revokePersonalToken).toHaveBeenCalledWith({ portalUrl: 'http://localhost:4000', token: PERSONAL_TOKEN });
     expect(getPortal('shared')).toBeUndefined();
     expect(logger.Success).toHaveBeenCalledWith('Portal shared removed and its token revoked.');
   });
 
   // The line the operator remembers must not claim a revocation that did not happen.
   test('pos-cli portal remove says the token is still live when it could not be revoked', async () => {
-    storePortal('shared', { url: 'http://localhost:4000', token: GLOBAL_TOKEN });
-    Portal.revokeGlobalToken.mockRejectedValueOnce(new Error('fetch failed'));
+    storePortal('shared', { url: 'http://localhost:4000', token: PERSONAL_TOKEN });
+    Portal.revokePersonalToken.mockRejectedValueOnce(new Error('fetch failed'));
 
     await removePortalCommand('shared');
 
@@ -202,21 +202,21 @@ describe('portals', () => {
   });
 
   describe('pos-cli env add --portal', () => {
-    beforeEach(() => storePortal('shared', { url: 'http://localhost:4000', token: GLOBAL_TOKEN, email: 'me@example.com' }));
+    beforeEach(() => storePortal('shared', { url: 'http://localhost:4000', token: PERSONAL_TOKEN, email: 'me@example.com' }));
 
     test('binds the environment to the instance the Portal names for its host, and stores no token', async () => {
-      Portal.tokenInfo.mockResolvedValue({ global: true, resource_uuid: 'uuid-a', scopes_granted: ['*'] });
+      Portal.tokenInfo.mockResolvedValue({ personal: true, resource_uuid: 'uuid-a', scopes_granted: ['*'] });
 
       await addEnv('staging', { url: 'https://a.example.com', portal: 'shared' });
 
-      expect(Portal.tokenInfo).toHaveBeenCalledWith({ portalUrl: 'http://localhost:4000', token: GLOBAL_TOKEN, instanceHost: 'a.example.com' });
+      expect(Portal.tokenInfo).toHaveBeenCalledWith({ portalUrl: 'http://localhost:4000', token: PERSONAL_TOKEN, instanceHost: 'a.example.com' });
       expect(readDotPos()).toEqual({ staging: { url: 'https://a.example.com/', portal: 'shared' } });
     });
 
-    // A global token reaches many instances: it is not sent to a URL the Portal does not
+    // A personal token reaches many instances: it is not sent to a URL the Portal does not
     // confirm is one of them.
     test('refuses a host the token does not reach, and writes nothing', async () => {
-      Portal.tokenInfo.mockResolvedValue({ global: true, resource_uuid: null, scopes_granted: [] });
+      Portal.tokenInfo.mockResolvedValue({ personal: true, resource_uuid: null, scopes_granted: [] });
 
       await expect(addEnv('staging', { url: 'https://evil.example.net', portal: 'shared' })).rejects.toThrow('not an instance');
       expect(readDotPos()).toEqual({});
@@ -234,7 +234,7 @@ describe('portals', () => {
 
   describe('an environment that names a portal', () => {
     beforeEach(() => {
-      storePortal('shared', { url: 'http://localhost:4000', token: GLOBAL_TOKEN, email: 'me@example.com' });
+      storePortal('shared', { url: 'http://localhost:4000', token: PERSONAL_TOKEN, email: 'me@example.com' });
       writeDotPos({
         a: { url: 'https://a.example.com/', portal: 'shared' },
         b: { url: 'https://b.example.com/', portal: 'shared' },
@@ -245,7 +245,7 @@ describe('portals', () => {
     test('takes its token, email and Partner Portal from the portal', () => {
       expect(settingsFromDotPos('a')).toEqual({
         url: 'https://a.example.com/', portal: 'shared',
-        token: GLOBAL_TOKEN, email: 'me@example.com', partner_portal_url: 'http://localhost:4000'
+        token: PERSONAL_TOKEN, email: 'me@example.com', partner_portal_url: 'http://localhost:4000'
       });
       expect(settingsFromDotPos('own').token).toBe('own-token');
     });
@@ -264,7 +264,7 @@ describe('portals', () => {
 
       expect(getPortal('other').two_factor_session).toEqual(session);
       expect(getPortal('shared').two_factor_session).toBeUndefined();
-      expect(readSession('https://a.example.com/', 'http://localhost:4000', GLOBAL_TOKEN)).toBeNull();
+      expect(readSession('https://a.example.com/', 'http://localhost:4000', PERSONAL_TOKEN)).toBeNull();
       expect(readSession('https://a.example.com/', 'http://localhost:4000', 'other-account-token')).toEqual(session);
     });
 
@@ -274,7 +274,7 @@ describe('portals', () => {
       expect(() => settingsFromDotPos('a')).toThrow('portal add gone');
     });
 
-    // One code for every instance on the portal: the session is the global token stepped up.
+    // One code for every instance on the portal: the session is the personal token stepped up.
     test('keeps its two-factor session on the portal, shared by every environment naming it', () => {
       const session = { token: 'session-token', expires_at: new Date(Date.now() + 3600_000).toISOString() };
 

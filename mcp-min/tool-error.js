@@ -166,7 +166,7 @@ const portalOutage = (err, details) => ToolError.unavailable(
  * a refresh hands back one with the same limits — and a two-factor stop needs a code, not a token.
  */
 export const REFRESH_CANNOT_HELP = new Set([
-  'INSUFFICIENT_SCOPE', 'TWO_FACTOR_NOT_ENABLED', 'INSTANCE_NOT_COVERED', 'TWO_FACTOR_REQUIRED', 'GLOBAL_TOKEN_REFUSED'
+  'INSUFFICIENT_SCOPE', 'TWO_FACTOR_NOT_ENABLED', 'INSTANCE_NOT_COVERED', 'TWO_FACTOR_REQUIRED', 'PERSONAL_TOKEN_REFUSED'
 ]);
 
 const tokenRefusalCode = (err) => {
@@ -185,14 +185,14 @@ const tokenRefusal = (err, details) => {
   });
 };
 
-// A global token that could not be traded for one bound to the instance (lib/globalBinding.js).
+// A personal token that could not be traded for one bound to the instance (lib/personalBinding.js).
 // Its message names the Portal and the fix; the reason decides the kind.
 const bindingFailure = (err) => {
   switch (err.reason) {
     case 'instance_not_covered':
       return ToolError.auth('INSTANCE_NOT_COVERED', err.message);
     case 'refused':
-      return ToolError.auth('GLOBAL_TOKEN_REFUSED', err.message, err.portal ? {
+      return ToolError.auth('PERSONAL_TOKEN_REFUSED', err.message, err.portal ? {
         remedy: {
           command: renewPortalCommand(err.portal),
           runBy: 'a person at a terminal: it opens the Partner Portal in a browser to approve a new token'
@@ -261,7 +261,7 @@ const boundedDetails = (details) => {
  */
 export function classify(err) {
   if (err instanceof ToolError) return err;
-  if (err?.name === 'GlobalBindingError') return bindingFailure(err);
+  if (err?.name === 'PersonalBindingError') return bindingFailure(err);
   // A second factor this process cannot type: the message says what to run, and by whom.
   if (isTwoFactorError(err)) return ToolError.auth('TWO_FACTOR_REQUIRED', String(err.message));
 

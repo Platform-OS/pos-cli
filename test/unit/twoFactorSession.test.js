@@ -200,11 +200,11 @@ describe('the session store', () => {
 
     const [first, second] = await Promise.all([
       startSession({ portalUrl: PORTAL, instanceUrl: INSTANCE, token: 'long-lived', otpCode: '123456' }),
-      startSession({ portalUrl: PORTAL, instanceUrl: INSTANCE, token: 'posg_other', otpCode: '123456' })
+      startSession({ portalUrl: PORTAL, instanceUrl: INSTANCE, token: 'posp_other', otpCode: '123456' })
     ]);
 
     expect(Portal.twoFactorSession).toHaveBeenCalledTimes(2);
-    expect([first.token, second.token]).toEqual(['session-for-long-lived', 'session-for-posg_other']);
+    expect([first.token, second.token]).toEqual(['session-for-long-lived', 'session-for-posp_other']);
   });
 
   // ...and the sharing must not outlive the request, or the next command would be handed
@@ -301,7 +301,7 @@ describe('ensureSession', () => {
     }));
     answers.push('123456');
 
-    const error = await ensureSession({ portalUrl: PORTAL, instanceUrl: INSTANCE, token: 'posg_bound' }).catch(e => e);
+    const error = await ensureSession({ portalUrl: PORTAL, instanceUrl: INSTANCE, token: 'posp_bound' }).catch(e => e);
 
     expect(error.name).toBe('TwoFactorError');
     expect(error.message).toContain(explanation);

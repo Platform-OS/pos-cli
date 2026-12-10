@@ -38,7 +38,7 @@ import logger from '#lib/logger.js';
 import sleep from '#lib/utils/sleep.js';
 import Portal from '#lib/portal.js';
 import Gateway from '#lib/proxy.js';
-import { rememberBoundThisRun } from '#lib/globalBinding.js';
+import { rememberBoundThisRun } from '#lib/personalBinding.js';
 
 const PORTAL = 'http://portal.test';
 const INSTANCE = 'http://shop.example.com';
@@ -301,26 +301,26 @@ describe('presign', () => {
   });
 });
 
-// A global token is one bearer credential for every instance its owner can reach. Nothing
+// A personal token is one bearer credential for every instance its owner can reach. Nothing
 // on this side may assume the token names the instance: the session is still asked for,
 // and stored, against the instance being talked to.
-describe('a global token', () => {
+describe('a personal token', () => {
   test('steps up against the instance in use and stores the session under it', async () => {
-    writeConfig({ token: 'global-token' });
+    writeConfig({ token: 'personal-token' });
     apiRequest.mockRejectedValueOnce(sessionRequired()).mockResolvedValueOnce('served');
     Portal.twoFactorSession.mockResolvedValue({ token: 'global-session', expires_at: inOneHour() });
     process.env.POS_PORTAL_OTP_CODE = '123456';
 
-    await expect(new Gateway(settings({ token: 'global-token' })).ping()).resolves.toBe('served');
+    await expect(new Gateway(settings({ token: 'personal-token' })).ping()).resolves.toBe('served');
 
     expect(Portal.twoFactorSession).toHaveBeenCalledWith(
-      expect.objectContaining({ token: 'global-token', instanceDomain: INSTANCE, portalUrl: PORTAL })
+      expect.objectContaining({ token: 'personal-token', instanceDomain: INSTANCE, portalUrl: PORTAL })
     );
     expect(apiRequest.mock.calls[1][0].headers.Authorization).toBe('Token global-session');
 
     const stored = JSON.parse(fs.readFileSync(path.join(workdir, '.pos'), 'utf8'));
     expect(stored.staging.two_factor_session.token).toBe('global-session');
-    expect(stored.staging.token).toBe('global-token');
+    expect(stored.staging.token).toBe('personal-token');
   });
 });
 
@@ -360,23 +360,23 @@ describe('an insufficient-scope refusal', () => {
   });
 });
 
-// A global token in a Gateway is always one bound to the instance (fetchSettings binds it):
+// A personal token in a Gateway is always one bound to the instance (fetchSettings binds it):
 // it carries its own second factor and cannot be stepped up.
-describe('a Gateway holding a bound global token', () => {
-  test('sends the bound token, never an injected global session', async () => {
-    process.env.POS_PORTAL_SESSION_TOKEN = 'posg_a-global-session';
+describe('a Gateway holding a bound personal token', () => {
+  test('sends the bound token, never an injected personal session', async () => {
+    process.env.POS_PORTAL_SESSION_TOKEN = 'posp_a-global-session';
     apiRequest.mockResolvedValue('served');
 
-    await new Gateway(settings({ token: 'posg_bound' })).ping();
+    await new Gateway(settings({ token: 'posp_bound' })).ping();
 
     const sent = apiRequest.mock.calls[0][0].headers.Authorization;
-    expect(sent).toBe('Token posg_bound');
+    expect(sent).toBe('Token posp_bound');
   });
 
   test('ends the run saying to run it again, instead of stepping up with the bound token', async () => {
     apiRequest.mockRejectedValue(sessionRequired());
 
-    const error = await new Gateway(settings({ token: 'posg_bound', restartCommand: 'pos-cli sync staging' })).ping().catch(e => e);
+    const error = await new Gateway(settings({ token: 'posp_bound', restartCommand: 'pos-cli sync staging' })).ping().catch(e => e);
 
     expect(error.message).toContain('has ended');
     expect(error.message).toContain('pos-cli sync staging');
@@ -385,26 +385,26 @@ describe('a Gateway holding a bound global token', () => {
   });
 
   // The Portal issued it for this instance moments ago: an instance refusing it outright is one
-  // that does not accept global tokens yet, and running again would fail the same way.
-  test('says the instance does not accept global tokens when it refuses one bound this run', async () => {
-    rememberBoundThisRun('posg_fresh');
+  // that does not accept personal tokens yet, and running again would fail the same way.
+  test('says the instance does not accept personal tokens when it refuses one bound this run', async () => {
+    rememberBoundThisRun('posp_fresh');
     apiRequest.mockRejectedValue(Object.assign(new Error('401'), { statusCode: 401, response: { body: {} } }));
 
-    const error = await new Gateway(settings({ token: 'posg_fresh' })).ping().catch(e => e);
+    const error = await new Gateway(settings({ token: 'posp_fresh' })).ping().catch(e => e);
 
     expect(error.message).toBe(
       'http://shop.example.com refused a token the Partner Portal issued for it moments ago, so this instance does not accept ' +
-      'Partner Portal global tokens yet: it runs a platformOS release from before them. Until it is upgraded, use a ' +
+      'Partner Portal personal tokens yet: it runs a platformOS release from before them. Until it is upgraded, use a ' +
       'token for this instance alone: pos-cli env add <environment> --url http://shop.example.com (without --portal), which ' +
       'signs you in through the browser.'
     );
   });
 
   test('still says the token ended when an instance asks a token bound this run for a second factor', async () => {
-    rememberBoundThisRun('posg_fresh-2fa');
+    rememberBoundThisRun('posp_fresh-2fa');
     apiRequest.mockRejectedValue(sessionRequired());
 
-    const error = await new Gateway(settings({ token: 'posg_fresh-2fa' })).ping().catch(e => e);
+    const error = await new Gateway(settings({ token: 'posp_fresh-2fa' })).ping().catch(e => e);
 
     expect(error.message).toContain('has ended');
   });

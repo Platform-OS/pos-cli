@@ -15,7 +15,7 @@ const refusal = (error) => Object.assign(new Error('Request failed with status 4
   response: { statusCode: 403, body: { error, errors: ['from the portal'] } }
 });
 
-// A command that ends over one of the Partner Portal's refusals of a global token prints what
+// A command that ends over one of the Partner Portal's refusals of a personal token prints what
 // to do, not "Request failed with status 403".
 describe('reportCommandError', () => {
   beforeEach(() => vi.clearAllMocks());

@@ -55,7 +55,7 @@ program
     try {
       const client = await SwaggerProxy.client(environment);
 
-      // A token with scopes -- a global token from the Partner Portal -- may be refused some
+      // A token with scopes -- a personal token from the Partner Portal -- may be refused some
       // of what the GUI offers, so the GUI is told up front and hides what would only be
       // refused. Asked for this instance, so the scopes are the ones that apply here.
       const { scopes, granted } = await tokenAccess({

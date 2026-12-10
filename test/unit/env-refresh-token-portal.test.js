@@ -14,7 +14,7 @@ describe('pos-cli env refresh-token on an environment that uses a portal\'s toke
     const dotPos = path.join(dir, '.pos');
     const config = JSON.stringify({ staging: { url: 'https://staging.example.com', portal: 'shared' } }, null, 2);
     fs.writeFileSync(dotPos, config);
-    fs.writeFileSync(path.join(dir, 'portals.json'), JSON.stringify({ shared: { url: 'https://portal.example.com', token: 'posg_x' } }));
+    fs.writeFileSync(path.join(dir, 'portals.json'), JSON.stringify({ shared: { url: 'https://portal.example.com', token: 'posp_x' } }));
 
     try {
       const { code, stdout, stderr } = await cli('env refresh-token staging', {

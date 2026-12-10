@@ -506,17 +506,17 @@ describe('a rejected stored credential says how it is fixed', () => {
   });
 
   test.each([
-    ['refused', 'auth', 'GLOBAL_TOKEN_REFUSED'],
+    ['refused', 'auth', 'PERSONAL_TOKEN_REFUSED'],
     ['instance_not_covered', 'auth', 'INSTANCE_NOT_COVERED'],
     ['portal_error', 'unavailable', 'PARTNER_PORTAL_UNAVAILABLE'],
     ['unreachable', 'unavailable', 'ECONNREFUSED']
-  ])('a global token that could not be bound (%s) keeps its message, and is not a defect', async (reason, kind, code) => {
-    const failure = () => Object.assign(new Error('The global token was refused by https://partners.example.com.'), {
-      name: 'GlobalBindingError', reason, portal: 'shared', code: 'ECONNREFUSED'
+  ])('a personal token that could not be bound (%s) keeps its message, and is not a defect', async (reason, kind, code) => {
+    const failure = () => Object.assign(new Error('The personal token was refused by https://partners.example.com.'), {
+      name: 'PersonalBindingError', reason, portal: 'shared', code: 'ECONNREFUSED'
     });
     const result = await runTool(refused(failure), { env: 'staging' }, context());
 
-    expect(result.error).toMatchObject({ kind, code, message: 'The global token was refused by https://partners.example.com.' });
+    expect(result.error).toMatchObject({ kind, code, message: 'The personal token was refused by https://partners.example.com.' });
     if (reason === 'refused') expect(result.error.details.remedy.command).toMatch(/^pos-cli portal add shared --url .+ --force$/);
     else expect(result.error.details?.remedy).toBeUndefined();
   });

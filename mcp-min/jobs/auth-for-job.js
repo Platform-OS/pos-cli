@@ -7,7 +7,7 @@
 import files from '../../lib/files.js';
 import { fromDotPos, resolveAuth } from '../auth.js';
 import { settingsFromDotPos } from '../../lib/settings.js';
-import { bindToInstance } from '../../lib/globalBinding.js';
+import { bindToInstance } from '../../lib/personalBinding.js';
 import { originOf } from './handle.js';
 
 /** Whether the caller named the instance, in which case a mismatch is their mistake to see. */
@@ -39,7 +39,7 @@ export async function authForJob(job, params, ctx = {}) {
   const matching = environmentsFor(job.origin, (ctx.files || files).getConfig());
   if (matching.length === 1) {
     const [name, entry] = matching[0];
-    // Bound as resolveAuth binds: a global token is never sent to an instance. A portal
+    // Bound as resolveAuth binds: a personal token is never sent to an instance. A portal
     // environment holds no token of its own, and resolves as resolveAuth resolves one.
     const filesModule = ctx.files || files;
     const settingsModule = ctx.settings || { settingsFromDotPos };

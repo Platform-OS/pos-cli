@@ -416,14 +416,14 @@ describe('Portal requests carry the code', () => {
     nock.cleanAll();
   });
 
-  // A global token's scopes are reported as they apply on one instance, so pos-cli names
+  // A personal token's scopes are reported as they apply on one instance, so pos-cli names
   // the instance when it knows it.
   test('GET /oauth/token/info names the instance when one is given', async () => {
-    const scope = nock(PORTAL, { reqheaders: { Authorization: 'Bearer global-token' } })
+    const scope = nock(PORTAL, { reqheaders: { Authorization: 'Bearer personal-token' } })
       .get('/oauth/token/info').query({ instance_uuid: 'uuid-1' })
       .reply(200, { scopes_granted: ['*:read'] });
 
-    await expect(Portal.tokenInfo({ token: 'global-token', instanceUuid: 'uuid-1' }))
+    await expect(Portal.tokenInfo({ token: 'personal-token', instanceUuid: 'uuid-1' }))
       .resolves.toEqual({ scopes_granted: ['*:read'] });
 
     scope.done();
@@ -433,7 +433,7 @@ describe('Portal requests carry the code', () => {
     const scope = nock(PORTAL).get('/oauth/token/info').query(query => Object.keys(query).length === 0)
       .reply(200, {});
 
-    await Portal.tokenInfo({ token: 'global-token' });
+    await Portal.tokenInfo({ token: 'personal-token' });
 
     scope.done();
   });

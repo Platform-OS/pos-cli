@@ -2444,10 +2444,10 @@ and anything else is `internal`.
 | `ECONNREFUSED` / `ETIMEDOUT` / `ECONNRESET` | the host is there and did not answer; `details.host` names it |
 | `ENV_NOT_FOUND` | the `env` is not in `.pos`; `details.environments` lists the ones that are |
 | `INSUFFICIENT_SCOPE` | a 403: the token is valid but its scopes do not cover the call; `details.requiredScopes` names the ones it needs, when the instance said. A token with that scope is the fix — refreshing gives back the same scopes |
-| `INSTANCE_NOT_COVERED` | the global token does not reach that instance — use its system URL, or a token whose rules cover it |
+| `INSTANCE_NOT_COVERED` | the personal token does not reach that instance — use its system URL, or a token whose rules cover it |
 | `TWO_FACTOR_NOT_ENABLED` | the token needs a two-factor session and its account has no second factor |
 | `TWO_FACTOR_REQUIRED` | the instance wants a two-factor code, which this process cannot type; the message names the command a person runs |
-| `GLOBAL_TOKEN_REFUSED` | the Partner Portal refused the global token (expired or revoked) when asked for one bound to the instance |
+| `PERSONAL_TOKEN_REFUSED` | the Partner Portal refused the personal token (expired or revoked) when asked for one bound to the instance |
 | `PORTAL_MISSING` | the `.pos` environment names a portal (`env add --portal`) that is not on this machine |
 
 A 500, 502 or 504 says in its message that platformOS has already been notified, so it is not
