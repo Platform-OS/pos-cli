@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Security
+
+* **Updated transitive dependencies with security advisories:** `cross-spawn` 7.0.6 → 7.1.2, `minimatch` 11.0.9 → 11.0.12 and `tar` 7.5.22 → 7.5.24.
+
 ### Fixes
 
 * **`pos-cli env refresh-token` asks the Partner Portal the environment is stored against.** It ignored the `partner_portal_url` in `.pos` and always went to `https://partners.platformos.com`, so an instance on a private stack got a device-authorization link on a portal that does not manage it. It also stores the portal that issued the token, so a token from one portal is never filed under another. With `MPKIT_URL`/`MPKIT_EMAIL`/`MPKIT_TOKEN` exported, a named environment is now refreshed from its `.pos` entry; before, the command refreshed whatever instance those variables named and overwrote the entry with it.
