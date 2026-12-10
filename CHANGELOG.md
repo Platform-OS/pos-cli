@@ -14,6 +14,18 @@
 
 * **Personal tokens: fewer Partner Portal round trips, and a Portal outage is waited out.** A command whose bound token is still cached uses it without asking the Portal anything; it used to ask for token info on every command, so a Portal outage failed commands that had all they needed. When the Portal does have to be asked for a bound token and does not answer (5xx, 408/425/429, a network error), pos-cli says so once and retries for up to about two minutes, as it already did when an Instance could not reach the Portal. An Instance that refuses a token the Portal issued for it moments ago is reported as one that does not accept personal tokens yet, with what to use meanwhile, instead of "the token has ended, run again", which failed the same way every time. `.pos` and the portals file are now replaced atomically, so parallel commands (or CI jobs sharing a home directory) never read a half-written file.
 
+### Fixes
+
+* **`pos-cli env refresh-token` asks the Partner Portal the environment is stored against.** It ignored the `partner_portal_url` in `.pos` and always went to `https://partners.platformos.com`, so an instance on a private stack got a device-authorization link on a portal that does not manage it. It also stores the portal that issued the token, so a token from one portal is never filed under another. With `MPKIT_URL`/`MPKIT_EMAIL`/`MPKIT_TOKEN` exported, a named environment is now refreshed from its `.pos` entry; before, the command refreshed whatever instance those variables named and overwrote the entry with it.
+
+* **`PARTNER_PORTAL_URL` works across the CLI, as a default.** Before, only the MCP `env-add` tool read it, and that tool ignored `PARTNER_PORTAL_HOST`. It now names the portal wherever `.pos` stores none, and for `modules install`/`update`/`push`, but it never overrides a stored `partner_portal_url`, so a value exported in a shell profile or an MCP config leaves environments on other portals alone. `PARTNER_PORTAL_HOST` is unchanged: an override, which wins over both.
+
+* **`pos-cli env add --partner-portal-url` is stored as typed.** An exported `PARTNER_PORTAL_HOST` used to win over the flag without a word.
+
+* **`deploy`, `sync` and `gui serve` ask one portal for the two-factor session.** With `PARTNER_PORTAL_HOST` set, the session at the start of the command was asked of the stored portal and every later step-up of the override.
+
+* **A portal URL with a trailing slash works.** `https://portal.example.com/` was asked for `//oauth/authorize_device`.
+
 ## 6.8.0 (2026-11-23)
 
 ### New Features

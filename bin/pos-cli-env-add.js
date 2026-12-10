@@ -12,8 +12,7 @@ program
   .requiredOption('--url <url>', 'marketplace url. Example: https://example.com')
   .option(
     '--partner-portal-url <partnerPortalUrl>',
-    'Partner Portal managing this instance, stored with the environment. Example: https://portal.private-stack.online',
-    'https://partners.platformos.com'
+    'Partner Portal managing this instance, stored with the environment. Defaults to PARTNER_PORTAL_HOST, then PARTNER_PORTAL_URL, then https://partners.platformos.com. Example: https://portal.private-stack.online'
   )
   .option(
     '--token <token>',

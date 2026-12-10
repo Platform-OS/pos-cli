@@ -228,12 +228,24 @@ describe('env-add', () => {
 
   describe('portal URL priority', () => {
     const originalEnv = process.env.PARTNER_PORTAL_URL;
+    // PARTNER_PORTAL_HOST outranks PARTNER_PORTAL_URL here, so one exported in the shell of
+    // whoever runs the suite would answer every case below.
+    const originalHost = process.env.PARTNER_PORTAL_HOST;
+
+    beforeEach(() => {
+      delete process.env.PARTNER_PORTAL_HOST;
+    });
 
     afterEach(() => {
       if (originalEnv) {
         process.env.PARTNER_PORTAL_URL = originalEnv;
       } else {
         delete process.env.PARTNER_PORTAL_URL;
+      }
+      if (originalHost) {
+        process.env.PARTNER_PORTAL_HOST = originalHost;
+      } else {
+        delete process.env.PARTNER_PORTAL_HOST;
       }
     });
 
