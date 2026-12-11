@@ -37,13 +37,6 @@ describe('tokenAccess', () => {
     await expect(tokenAccess({ token: 't', instanceUuid: 'uuid-1' })).resolves.toEqual({ scopes: [], granted: [], personal: true });
   });
 
-  // A Portal from before personal tokens were renamed reports one as `global`.
-  test('takes `global` from an older Portal as a personal token', async () => {
-    Portal.tokenInfo.mockResolvedValue({ global: true, scopes_granted: ['*'], scopes_permitted: null });
-
-    await expect(tokenAccess({ token: 't' })).resolves.toEqual({ scopes: null, granted: ['*'], personal: true });
-  });
-
   // It only shapes what pos-cli offers; the Instance enforces. A per-instance token carries
   // no scopes, and a Portal too old to say or one that cannot be reached must not make the
   // GUI hide things the token can do.

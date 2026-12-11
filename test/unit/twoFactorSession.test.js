@@ -194,7 +194,7 @@ describe('the session store', () => {
   });
 
   // Sessions are kept per instance and token, so a step-up is shared on the same terms: a
-  // per-instance token and a global one for the same instance each get their own session.
+  // per-instance token and a personal one for the same instance each get their own session.
   test('does not hand one token the step-up another token started for the same instance', async () => {
     Portal.twoFactorSession.mockImplementation(({ token }) => Promise.resolve({ token: `session-for-${token}`, expires_at: inOneHour() }));
 

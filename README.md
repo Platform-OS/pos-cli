@@ -97,7 +97,7 @@ There are two ways to use a personal token, and neither writes one into a projec
 
       MPKIT_URL=https://my-app-staging.staging.oregon.platform-os.com MPKIT_TOKEN=[personal token] pos-cli deploy
 
-  pos-cli recognises a personal token by its `posp_` prefix (`posg_` for one made before global tokens were renamed), so `MPKIT_EMAIL` is not needed for one (a token for one Instance still needs all three). If only some of `MPKIT_URL`, `MPKIT_EMAIL` and `MPKIT_TOKEN` are set, pos-cli says which are missing and takes the environment from `.pos`.
+  pos-cli recognises a personal token by its `posp_` prefix, so `MPKIT_EMAIL` is not needed for one (a token for one Instance still needs all three). If only some of `MPKIT_URL`, `MPKIT_EMAIL` and `MPKIT_TOKEN` are set, pos-cli says which are missing and takes the environment from `.pos`.
 
 `pos-cli env add --token` refuses a personal token and says which of the two to use instead. An environment that already holds one in `.pos`, added by an earlier version, keeps working; replace it with `--portal` when you can.
 

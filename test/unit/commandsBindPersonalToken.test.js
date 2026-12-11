@@ -2,11 +2,11 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // The commands that start other processes or long-running work -- deploy, sync, gui serve --
 // hand their credentials on in MARKETPLACE_*. A personal token must reach them already bound to
-// the instance: the Portal trades it, and nothing downstream ever sees the global one. These
+// the instance: the Portal trades it, and nothing downstream ever sees the personal one. These
 // run the real bin scripts and the real fetchSettings / bindToInstance; only the Portal's
 // answer and the work the command would then do are stubbed.
 
-const GLOBAL = 'posp_root_personal_token';
+const PERSONAL = 'posp_root_personal_token';
 const BOUND = 'posp_bound_to_ci';
 
 vi.mock('#lib/logger.js', () => ({
@@ -44,7 +44,7 @@ const runCommand = async (script, args) => {
   await import(`../../bin/${script}.js`);
 };
 
-describe('a global MPKIT_TOKEN reaches what a command starts bound to the instance', () => {
+describe('a personal MPKIT_TOKEN reaches what a command starts bound to the instance', () => {
   const savedArgv = process.argv;
 
   beforeEach(() => {
@@ -52,7 +52,7 @@ describe('a global MPKIT_TOKEN reaches what a command starts bound to the instan
     // Stubbed, including what the commands write, so unstubAllEnvs puts every one back.
     for (const name of ['MARKETPLACE_TOKEN', 'MARKETPLACE_URL', 'MARKETPLACE_EMAIL', 'MPKIT_EMAIL']) vi.stubEnv(name, undefined);
     vi.stubEnv('MPKIT_URL', 'https://ci.example.com');
-    vi.stubEnv('MPKIT_TOKEN', GLOBAL);
+    vi.stubEnv('MPKIT_TOKEN', PERSONAL);
   });
 
   afterEach(() => {
@@ -75,7 +75,7 @@ describe('a global MPKIT_TOKEN reaches what a command starts bound to the instan
     await vi.waitFor(() => expect(strategy.run).toHaveBeenCalled());
     expectBound(strategy.run.mock.calls[0][0].opts.env);
     expect(strategy.run.mock.calls[0][0].opts.authData.token).toBe(BOUND);
-    expect(Portal.bindPersonalToken).toHaveBeenCalledWith(expect.objectContaining({ token: GLOBAL, instanceHost: 'ci.example.com' }));
+    expect(Portal.bindPersonalToken).toHaveBeenCalledWith(expect.objectContaining({ token: PERSONAL, instanceHost: 'ci.example.com' }));
   });
 
   test('sync', async () => {
