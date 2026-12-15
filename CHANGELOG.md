@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 6.9.0 (2026-12-15)
 
 ### Security
+
+* **platformOS tools updated:** `@platformos/platformos-check-node` 1.2.2, `@platformos/platformos-language-server-node` 0.1.4 and `@platformos/platformos-mcp-supervisor` 0.2.3 (`pos-cli check`, `pos-cli lsp`, `pos-cli supervisor`), with their own dependency and security updates.
 
 * **Updated dependencies with security advisories:** `cross-spawn` 7.0.6 → 7.1.2, `minimatch` 11.0.9 → 11.0.13, `ws` 8.22.0 → 8.23.2 and `tar` 7.5.22 → 8.1.8. `tar` is forced to 8 with an `overrides` entry, because `pacote` still asks for `tar` 7; that only affects yeoman-environment's install-a-generator-from-npm path, which pos-cli doesn't use. The GraphiQL GUI forces `dompurify` to 3.5.1 for the same reason: `monaco-editor` 0.57 pins 3.4.15 exactly.
 
