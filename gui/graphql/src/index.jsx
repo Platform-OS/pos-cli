@@ -2,8 +2,6 @@
 // imported below. See setup-workers.js.
 import './setup-workers.js';
 
-import { explorerPlugin } from '@graphiql/plugin-explorer';
-import '@graphiql/plugin-explorer/style.css';
 import { GraphiQL } from "graphiql";
 import "graphiql/style.css";
 import { buildClientSchema, getIntrospectionQuery } from "graphql";
@@ -73,10 +71,6 @@ const cleanSchema = schema => {
   return schema;
 };
 
-// Built once, at module scope: the plugin object is part of GraphiQL's state, so rebuilding it
-// on every render would reset the explorer as you type.
-const explorer = explorerPlugin();
-
 function App() {
   const handleEditQuery = query => {
     localStorage.setItem("query", query);
@@ -86,7 +80,7 @@ function App() {
     fetcher({
       query: getIntrospectionQuery()
     }).then(result => {
-      // GraphiQL 5 hands the schema to the Monaco GraphQL worker as SDL, so every input default
+      // GraphiQL hands the schema to the Monaco GraphQL worker as SDL, so every input default
       // has to survive printSchema(). Under graphql 17 they all do: buildClientSchema keeps an
       // introspected default as the literal the server sent it as, and printSchema prints that
       // literal back. Nothing reconstructs a literal from a coerced value any more, so a custom
@@ -108,16 +102,15 @@ function App() {
     <div className="graphiql-container">
       <GraphiQL
         fetcher={fetcher}
-        plugins={[explorer]}
         schema={schema}
         initialQuery={initialQuery}
         onEditQuery={handleEditQuery}
-      >
-        {/* Blanks out GraphiQL's own wordmark — the status bar above already says which
-            instance this is pointed at. A slot child, since GraphiQL 5 reads its logo from
-            children rather than from a `GraphiQL.Logo` assignment. */}
-        <GraphiQL.Logo><span></span></GraphiQL.Logo>
-      </GraphiQL>
+        // Blanks out GraphiQL's own wordmark — the status bar above already says which
+        // instance this is pointed at. GraphiQL 6 removed the `GraphiQL.Logo` slot; branding
+        // is the `brand` prop now. The query builder that replaced @graphiql/plugin-explorer
+        // is in GraphiQL's default plugin set, so no `plugins` prop is passed.
+        brand={<span></span>}
+      />
     </div>
   );
 }
