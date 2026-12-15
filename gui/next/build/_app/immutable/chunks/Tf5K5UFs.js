@@ -1,0 +1,1 @@
+var e=(e,t)=>!Array.isArray(e)||e.includes(t),t=(t,n)=>e(t?.scopes??null,n),n=e=>Array.isArray(e?.scopes);export{n,t};

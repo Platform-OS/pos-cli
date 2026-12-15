@@ -3,7 +3,7 @@
 import { program } from '../lib/program.js';
 import { start as watchStart, setupGracefulShutdown, sendFile } from '../lib/watch.js';
 
-import { fetchSettings } from '../lib/settings.js';
+import { fetchSettings, marketplaceEnv } from '../lib/settings.js';
 import logger from '../lib/logger.js';
 import Gateway from '../lib/proxy.js';
 import { ensureSessionForCommand } from '../lib/twoFactorSession.js';
@@ -24,11 +24,9 @@ program
     'two-factor code (or a recovery code) for the deploy session, when this instance requires one. Can also be set as POS_PORTAL_OTP_CODE'
   )
   .action(async (environment, params) => {
-    const authData = await fetchSettings(environment);
+    const authData = await fetchSettings(environment, params);
     const env = Object.assign(process.env, {
-      MARKETPLACE_EMAIL: authData.email,
-      MARKETPLACE_TOKEN: authData.token,
-      MARKETPLACE_URL: authData.url,
+      ...marketplaceEnv(authData),
       CONCURRENCY: process.env.CONCURRENCY || params.concurrency,
       ...partnerPortalEnv(authData)
     });

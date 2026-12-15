@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { program } from '../lib/program.js';
 
-import { fetchSettings } from '../lib/settings.js';
+import { fetchSettings, marketplaceEnv } from '../lib/settings.js';
 import logger from '../lib/logger.js';
 import deployStrategy from '../lib/deploy/strategy.js';
 import { ensureSessionForCommand } from '../lib/twoFactorSession.js';
@@ -33,9 +33,7 @@ program
     }
     const authData = await fetchSettings(environment, program);
     const env = Object.assign(process.env, {
-      MARKETPLACE_EMAIL: authData.email,
-      MARKETPLACE_TOKEN: authData.token,
-      MARKETPLACE_URL: authData.url,
+      ...marketplaceEnv(authData),
       ...partnerPortalEnv(authData),
       MARKETPLACE_ENV: environment,
       CI: process.env.CI === 'true',
