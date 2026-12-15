@@ -1,4 +1,4 @@
-// GraphiQL 5 edits in Monaco, and Monaco does its language work (JSON parsing, and the
+// GraphiQL edits in Monaco, and Monaco does its language work (JSON parsing, and the
 // schema-driven validation and completion that make this IDE worth opening) in web workers.
 // Monaco asks `MonacoEnvironment.getWorker` for them, so this must be assigned before anything
 // pulls in graphiql — hence a module of its own, imported first in index.jsx: ES imports are
