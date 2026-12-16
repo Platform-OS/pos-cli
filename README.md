@@ -885,6 +885,24 @@ This function is particularly useful for clearing data when testing your imports
 
 **Important:** This operation is irreversible. The pos-cli will request confirmation twice before proceeding to ensure that you do not accidentally remove data.
 
+#### Purge Soft-Deleted Data
+
+Records and users you delete are kept for 30 days, so a deletion can be taken back, and are then removed by the platform. This command has them removed now:
+
+    pos-cli data purge-deleted staging
+
+Nothing that has not been deleted is touched. The request goes to the Partner Portal the environment is registered with, not to the Instance, and the Portal decides:
+
+* your account must be an **owner of the Instance's Partner**, and able to write to the Instance;
+* the purge is confirmed with a **two-factor code** typed for this request (`--otp-code`, `POS_PORTAL_OTP_CODE`, or the prompt), so two-factor authentication has to be enabled on your account. A two-factor session the environment already holds does not stand in for the code;
+* the request is recorded in the Portal's audit log, with your account.
+
+The command asks for confirmation first; `--auto-confirm` skips that, and is required where there is no terminal to ask on. The purge itself runs in the background on the Instance.
+
+It needs an environment with a token of its own (`pos-cli env add <environment> --url <url>`). A [personal token](#personal-tokens) cannot purge yet; use the Instance's **Danger zone** page on the Partner Portal instead, which does the same.
+
+**Important:** This operation is irreversible.
+
 
 ### Admin - Graphical Interface (GUI)
 
