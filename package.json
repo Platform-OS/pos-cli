@@ -40,7 +40,7 @@
     "pOS"
   ],
   "dependencies": {
-    "@inquirer/prompts": "^8.7.2",
+    "@inquirer/prompts": "^9.0.0",
     "@modelcontextprotocol/server": "^2.0.0",
     "@platformos/platformos-check-node": "^1.2.2",
     "@platformos/platformos-common": "^0.2.1",
