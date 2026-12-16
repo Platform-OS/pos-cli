@@ -4,7 +4,7 @@
 
 ### New Features
 
-* **`pos-cli data purge-deleted <environment>`** has an Instance's soft-deleted records and users removed now, instead of 30 days after their deletion. The request goes to the Partner Portal, which requires an owner of the Instance's Partner, confirms it with a two-factor code typed for the request (`--otp-code`, `POS_PORTAL_OTP_CODE` or the prompt) and records it in its audit log. It asks for confirmation unless `--auto-confirm` is passed. Not available with a personal token yet. Requires the matching Partner Portal and platformOS releases.
+* **`pos-cli data purge-deleted <environment>`** has an Instance's soft-deleted records and users removed now, instead of 30 days after their deletion. The request goes to the Partner Portal, which requires an owner of the Instance's Partner, confirms it with a two-factor code typed for the request (`--otp-code`, `POS_PORTAL_OTP_CODE` or the prompt) and records it in its audit log. It asks for confirmation unless `--auto-confirm` is passed. A personal token needs the new `portal:instances:purge` scope on the Instance, and is asked for at most one code: a two-factor session started in the last few minutes is the confirmation. Requires the matching Partner Portal and platformOS releases.
 
 ## 6.9.0 (2026-12-15)
 
