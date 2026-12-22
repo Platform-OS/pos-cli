@@ -465,35 +465,31 @@ describe('pos-cli data purge-deleted, with a personal token', () => {
     expect(output.trim()).toBe("Not authorized. Only an owner of the Instance's Partner can purge soft-deleted data");
   });
 
-  // A session can end before the time the Portal gave it: revoked, or its token replaced. The
-  // Portal turns it down like any dead credential, which says nothing about the personal token.
-  test('a session the Portal no longer accepts is replaced with a new one, and the purge goes through', async () => {
+  // A session can end before the time the Portal gave it: revoked there, or a clock here that is
+  // behind. The Portal turns it down like any dead credential, which says nothing about the
+  // personal token, and a 401 that names nothing would read as a wrong code with one sent.
+  test('a session the Portal no longer accepts is cleared and said to be, and the next run starts a new one', async () => {
     writePortalEnvironment(liveSession('posp_session-revoked'));
 
-    const { code, output } = await run(['staging', '--auto-confirm', '--otp-code', CODE]);
+    const refused = await run(['staging', '--auto-confirm', '--otp-code', CODE]);
 
-    expect(code, output).toBe(0);
-    expect(portal.asked).toEqual([
-      REACHES,
-      personalPurge('posp_session-revoked', { otp_code: CODE }),
-      NEEDS_SESSION, sessionRequest({ otp_code: CODE }),
-      personalPurge('posp_session-1', { otp_code: CODE })
+    expect(refused.code).toBe(1);
+    expect(portal.asked).toEqual([REACHES, personalPurge('posp_session-revoked', { otp_code: CODE })]);
+    expect(portal.scheduled).toBe(0);
+    expect(refused.output.trim()).toBe(
+      `${portal.origin} did not accept the two-factor session kept for this token, so nothing was purged. ` +
+      'It has been cleared: run the command again to start a new one.'
+    );
+    expect(readPortals().shared.two_factor_session).toBeUndefined();
+
+    const again = await run(['staging', '--auto-confirm', '--otp-code', CODE]);
+
+    expect(again.code, again.output).toBe(0);
+    expect(portal.asked.slice(2)).toEqual([
+      REACHES, NEEDS_SESSION, sessionRequest({ otp_code: CODE }), personalPurge('posp_session-1', { otp_code: CODE })
     ]);
     expect(portal.scheduled).toBe(1);
     expect(readPortals().shared.two_factor_session.token).toBe('posp_session-1');
-    expect(output).not.toContain('was rejected');
-  });
-
-  test('a session the Portal no longer accepts is not reported as a wrong code, or kept', async () => {
-    writePortalEnvironment(liveSession('posp_session-revoked'));
-    // No session can be started in its place either: nobody to ask, and no code given.
-    const { code, output } = await run(['staging', '--auto-confirm']);
-
-    expect(code).toBe(1);
-    expect(portal.asked).toEqual([REACHES, personalPurge('posp_session-revoked', {}), NEEDS_SESSION, sessionRequest()]);
-    expect(readPortals().shared.two_factor_session).toBeUndefined();
-    expect(output).toContain('Pass --otp-code <code>, set POS_PORTAL_OTP_CODE, or run the command in an interactive terminal.');
-    expect(output).not.toContain('env refresh-token');
   });
 
   test('a session in POS_PORTAL_SESSION_TOKEN the Portal does not accept is named as that', async () => {
