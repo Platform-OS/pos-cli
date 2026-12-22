@@ -11,5 +11,9 @@ program
     'clean [environment]',
     'remove all stored data in users, models, etc. Execute with caution there is not coming back.'
   )
+  .command(
+    'purge-deleted [environment]',
+    'permanently remove soft-deleted records and users now, instead of 30 days after their deletion'
+  )
   .parse(process.argv);
 

@@ -44,6 +44,7 @@ rather than a synchronous answer.
 | `data import` | exposed | `data-import` | |
 | `data update` | later | — | Blocked, not declined: a real gap in the data family, but the CLI itself ends with "Update scheduled. Check pos-cli logs for info when it is done." There is no status endpoint, so `job-status` would have nothing to poll and the tool could not report completion. Revisit when the API exposes update status. |
 | `data clean` | exposed | `data-clean` | |
+| `data purge-deleted` | never | — | Ends the 30 days in which a deletion can still be taken back, and is confirmed with a two-factor code typed for the one request. That code is the person saying they mean it now; an agent supplying it would be the confirmation confirming itself. |
 | `deploy` | exposed | `deploy-start` | `--dry-run` is `deploy-dry-run`, a separate tool so that no argument to it can apply a deploy (TASK-25). |
 | `dns export` | later | — | Read-only, but DNS is instance infrastructure rather than application code. An agent editing Liquid has no reason to read domain records. Revisit on demand. |
 | `dns import` | never | — | Writes DNS records on live domains. The interactive confirmation is the safety mechanism — `-y` exists to bypass it in CI, deliberately. Also carries `--portal-url` and `--token`, the redirecting inputs no MCP tool may take. |

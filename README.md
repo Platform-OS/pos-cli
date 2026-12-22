@@ -132,6 +132,7 @@ When you create one you choose:
   | `instance:notifications:read` / `instance:notifications:send` | read sent notifications / send email, SMS, API calls from a template (an inline email, SMS or API call is Liquid you write, so it also needs `instance:code:write`) |
   | `instance:activities:read` / `instance:activities:write` | read / change activities and feeds |
   | `instance:versions:read` | the change history of records and users (`admin_versions`) |
+  | `portal:instances:purge` | `pos-cli data purge-deleted`. A Partner Portal scope: the command asks the Portal, not the Instance. It is a write, so neither read-only preset covers it |
 
   `instance:code:write`, `instance:backups:write`, `instance:clones:write` and `instance:data:clean` each amount to full access in practice: code — deployed, or Liquid evaluated — can run any mutation, a backup or clone carries every secret, and a clean destroys everything.
 
@@ -884,6 +885,28 @@ For example, if your model schema is `car` and it contains 10 entries, this oper
 This function is particularly useful for clearing data when testing your imports/exports, or for resetting your database to a fresh state between tests.
 
 **Important:** This operation is irreversible. The pos-cli will request confirmation twice before proceeding to ensure that you do not accidentally remove data.
+
+#### Purge Soft-Deleted Data
+
+Records and users you delete are kept for 30 days, so a deletion can be taken back, and are then removed by the platform. This command has them removed now:
+
+    pos-cli data purge-deleted staging
+
+Nothing that has not been deleted is touched. The request goes to the Partner Portal the environment is registered with, not to the Instance, and the Portal decides:
+
+* your account must be an **owner of the Instance's Partner**, and able to write to the Instance;
+* the purge is confirmed with a **two-factor code** typed for this request (`--otp-code`, `POS_PORTAL_OTP_CODE`, or the prompt), so two-factor authentication has to be enabled on your account. A two-factor session the environment already holds does not stand in for the code (a personal token's very recent one does, see below);
+* the request is recorded in the Portal's audit log, with your account.
+
+The command asks for confirmation first; `--auto-confirm` skips that, and is required where there is no terminal to ask on. The purge itself runs in the background on the Instance.
+
+With a [personal token](#personal-tokens) (an environment added with `--portal`, or a token in `MPKIT_TOKEN`) the token also needs the **`portal:instances:purge`** scope on the Instance. The *Administrator* preset and `portal:*` include it; the read-only ones do not. Everything above still applies to the token's owner, and the environment must use the Instance's system URL.
+
+A personal token is asked for at most one code. If it needs a two-factor session and has none, the code starts one, and a session started in the last few minutes confirms the purge by itself. With an older session, or a token that needs no session, the code goes with the request.
+
+The Instance's **Danger zone** page on the Partner Portal does the same from a browser.
+
+**Important:** This operation is irreversible.
 
 
 ### Admin - Graphical Interface (GUI)
