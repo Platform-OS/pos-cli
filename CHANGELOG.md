@@ -12,7 +12,7 @@
 
 ### GUI
 
-* The admin GUI is rebuilt with `svelte` 5.63, `@sveltejs/kit` 3.7, `@sveltejs/vite-plugin-svelte` 7.4 and `vite` 8.4; `@sveltejs/adapter-auto` 10 and `@playwright/test` 1.66 are updated too.
+* The admin GUI is rebuilt with `svelte` 5.63, `@sveltejs/kit` 3.7, `@sveltejs/vite-plugin-svelte` 7.4 and `vite` 8.4; `@sveltejs/adapter-auto` 10 is updated too.
 
 ## 6.9.0 (2026-12-15)
 
