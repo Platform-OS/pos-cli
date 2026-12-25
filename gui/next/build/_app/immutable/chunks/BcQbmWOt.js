@@ -1,0 +1,1 @@
+import{i as e,t}from"./BNu7D3bT.js";var n=n=>r=>(r instanceof t&&e.create(`error`,`Could not load ${n}: ${r.message}`),null);export{n as t};

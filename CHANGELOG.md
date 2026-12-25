@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+* **Updated dependencies with security advisories:** `hono` 4.13.21 → 4.13.28 and `postcss-selector-parser` 7.1.6 → 7.2.1.
+
+### Dependencies
+
+* `inquirer` 15 and `@inquirer/prompts` 9 (`pos-cli init --wizard`, the `pos-cli generate run` install prompt). Arrow keys now skip disabled choices; no change to pos-cli's prompts. Also updated: `@modelcontextprotocol/server` 2.6, `yeoman-environment` 8.12, `yeoman-generator` 10.6, `chokidar` 6.0.1, `express-rate-limit` 8.7.6 and `ignore` 7.0.18.
+
+### GUI
+
+* The admin GUI is rebuilt with `svelte` 5.63, `@sveltejs/kit` 3.7, `@sveltejs/vite-plugin-svelte` 7.4 and `vite` 8.4; `@sveltejs/adapter-auto` 10 is updated too.
+
 ## 6.9.0 (2026-12-15)
 
 ### Security
