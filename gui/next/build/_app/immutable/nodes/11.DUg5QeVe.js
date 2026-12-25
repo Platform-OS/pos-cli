@@ -1,0 +1,1 @@
+import{D as e,Q as a,Tt as n,ft as r,wt as i}from"../chunks/DvzKvwc2.js";import{t}from"../chunks/DwNPcYCJ.js";function o(o,s){n(s,!0),e(`2y9is6`,e=>{r(e=>{a.title=`Database${e??``}`},[()=>t.online?.MPKIT_URL?`: `+t.online.MPKIT_URL.replace(`https://`,``):``])}),i()}export{o as component};

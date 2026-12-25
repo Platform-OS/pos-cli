@@ -1,0 +1,1 @@
+import{t}from"./x-bZnvlA.js";var e=(e,n)=>{let r={value:e,type:n};return e==null?(r.value=null,r.type=`null`,{...r}):(n===`boolean`&&(r.value=e===!0?`true`:`false`),typeof e==`object`?(r.value=e,r.type=`json`,{...r}):t(e)?(r.value=t(e),r.type=`jsonEscaped`,{...r}):{...r,original:{value:e,type:n}})};export{e as t};
