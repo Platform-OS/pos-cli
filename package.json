@@ -76,7 +76,7 @@
     "prompts": "^2.4.2",
     "semver": "^7.8.5",
     "smol-toml": "^1.9.1",
-    "strip-ansi": "^7.2.0",
+    "strip-ansi": "^8.0.0",
     "text-table": "^0.2.0",
     "tinyglobby": "^0.2.17",
     "toasted-notifier": "^10.1.0",
