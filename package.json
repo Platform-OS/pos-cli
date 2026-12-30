@@ -59,7 +59,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.1",
     "ignore": "^7.0.10",
-    "inquirer": "^15.0.0",
+    "inquirer": "^16.0.3",
     "is-stream": "^4.0.1",
     "jsonc-parser": "^3.3.1",
     "livereload": "^0.10.3",
